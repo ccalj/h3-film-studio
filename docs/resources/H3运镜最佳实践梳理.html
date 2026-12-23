@@ -1,0 +1,1559 @@
+<!doctype html><html lang='zh-CN'><head><meta charset='utf-8'>
+<title>H3 运镜测试 · 最佳实践梳理</title>
+<style>
+*{box-sizing:border-box}
+body{font:24px/1.68 -apple-system,'Segoe UI','Microsoft YaHei',sans-serif;color:#16202c;background:#f4f6fa;margin:0;padding:34px 34px 90px}
+.wrap{max-width:2200px;margin:0 auto}
+h1{font-size:34px;margin:0 0 14px;letter-spacing:.3px}
+h2{font-size:28px;margin:48px 0 10px;padding-left:16px;border-left:7px solid #5b4bd6}
+h2 .en{font-size:22px;color:#8792a6;font-weight:400;margin-left:10px;letter-spacing:.4px}
+.sub{color:#5d6b80;font-size:23px}
+.nav{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 6px}
+.nav a{text-decoration:none;font-size:22.5px;color:#3b32a8;background:#fff;border:1px solid #dfe3fa;border-radius:26px;padding:6px 20px}
+.nav a:hover{background:#f2f4fd}
+table{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid #e2e7f0;
+      border-radius:14px;overflow:hidden;font-size:23px}
+th{background:#eef1fb;color:#2b2a5c;font-weight:700;text-align:left;padding:13px 15px;font-size:22.5px;
+   border-bottom:1px solid #dde2f2;white-space:nowrap}
+td{padding:13px 15px;border-bottom:1px solid #eef1f7;vertical-align:top}
+tr.main{cursor:pointer}
+tr.main:hover{background:#fafbff}
+tr.main.open{background:#f5f6ff}
+.name{font-weight:700;color:#1b2130;white-space:nowrap}
+.name .sid{display:inline-block;min-width:52px;color:#5b4bd6;font-family:Consolas,monospace}
+.name .en{display:block;font-size:21px;color:#93a0b4;font-weight:400;padding-left:52px;letter-spacing:.3px}
+.vars{font-size:21.5px;color:#66748a;line-height:1.6}
+.badge{display:inline-block;padding:4px 13px;border-radius:24px;font-size:21.5px;font-weight:700;white-space:nowrap}
+.c-base{background:#eef1f7;color:#46536b;border:1px solid #dbe1ec}
+.c-jojo{background:#fff5e3;color:#9a6412;border:1px solid #f2e0b8}
+.c-pro{background:#eae7fd;color:#4c2fd0;border:1px solid #d6cffa}
+.loraname{font:21.5px/1.5 Consolas,monospace;color:#3a4358;word-break:break-all;margin-top:6px}
+.trig{font-size:21px;color:#7a5c11;background:#fffaf0;border:1px dashed #eedfb4;border-radius:7px;
+      padding:4px 10px;margin-top:7px;display:inline-block;max-width:430px}
+.soft{font-size:21.5px;color:#8a5a06;background:#fff8e6;border:1px solid #f0dfae;border-radius:7px;
+      padding:6px 10px;margin-top:8px;line-height:1.55}
+.path{font:21.5px/1.5 Consolas,monospace;color:#334;word-break:break-all;background:#f7f9fc;
+      border:1px solid #e6ecf5;border-radius:7px;padding:4px 10px;display:inline-block;max-width:100%}
+.spec{font-size:21.5px;color:#7b8798;margin-top:6px}
+video{width:100%;max-width:540px;border-radius:10px;background:#000;display:block;margin-top:10px}
+tr.exp{display:none}
+.exp td{background:#fbfbfe;padding:0;border-bottom:1px solid #eef1f7}
+.exp .inner{padding:18px 24px 24px}
+.pblock{border:1px solid #e6e8f5;border-radius:11px;background:#fff;padding:16px 18px;
+        white-space:pre-wrap;font:22.5px/1.75 Consolas,'Courier New',monospace;max-height:900px;overflow:auto}
+b.key{background:#fff2a8;color:#a8410a;font-weight:700;padding:0 3px;border-radius:4px}
+.subttl{font-size:22px;color:#5d6b80;margin:0 0 10px}
+.warnbox{background:#fff8e6;border:1px solid #f0dfae;border-radius:12px;padding:18px 24px;font-size:23px;margin:0 0 8px;line-height:1.85}
+.warnbox b{color:#8a5a06}
+.warnbox ol{margin:6px 0 0;padding-left:34px}
+.warnbox li{margin:7px 0}
+.warnbox code{font-size:21.5px;background:#fffdf6;border:1px solid #f0e3c0;border-radius:5px;padding:0 5px}
+.foot{color:#8b96a8;font-size:22px;margin-top:44px;text-align:center}
+</style></head><body>
+<div class='wrap'>
+<h1>H3 运镜测试 · 最佳实践梳理</h1>
+<div class='nav'><a href='#cat0'>主角主导 <span style='color:#9aa5b8'>5</span></a><a href='#cat1'>机器主导 <span style='color:#9aa5b8'>22</span></a><a href='#cat2'>光学变化 <span style='color:#9aa5b8'>3</span></a><a href='#cat3'>视角设定 <span style='color:#9aa5b8'>4</span></a><a href='#cat4'>复合 <span style='color:#9aa5b8'>6</span></a><a href='#cat5'>双人机位 <span style='color:#9aa5b8'>6</span></a></div>
+<div class='warnbox'><b>表格口径</b>
+<ol>
+<li>「LoRA 类型」列标注该镜挂不挂运镜 LoRA（<b>原生</b> / <b>专用</b>），并给出文件名、强度与触发词。</li>
+<li><b>原生指</b>：dasiwa V2 及 combat 0.9 + motion_repair 0.7，二采带 taomate，基于 Swan 鹄仙拆解 selflift 版本的工作流作为基线。</li>
+<li>提示词均为了更快的完成运镜提示词测试，<b>剧情、声音未经细节打磨</b>，因此会出现一些乱入和胡言乱语的现象。</li>
+</ol></div>
+<h2 id='cat0'>主角主导<span class='en'>Subject-driven</span></h2>
+<div class='sub' style='margin-bottom:12px'>机位随主体的运动而运动：主体走位，镜头跟拍 / 绑定在身上。　<b>5</b> 镜</div>
+<table><tr><th style='width:262px'>运镜名称</th><th style='width:122px'>运镜类型</th><th style='width:430px'>镜头提示词</th><th style='width:376px'>LoRA 类型</th><th>最佳实践成片</th></tr>
+<tr class='main' id='row-E1' onclick="tog('E1')">
+<td><span class='name'><span class='sid'>E1</span>第一人称<span class='en'>POV</span></span></td>
+<td>主角主导</td>
+<td><div class='vars'>第一人称：镜头即他的眼睛；他沿廊道向前走着，视野随之向前推进，画面轻微手持晃动</div></td>
+<td><span class='badge c-pro'>③ 专用 LoRA</span><div class='loraname'>fpv_headbob_h3_50.safetensors</div><div class='spec'>强度 1.0</div></td>
+<td><span class='path'>videos/E1.mp4</span><div class='spec'>1080P · 1664×1248 · 10s / 243 帧</div><video src='videos/E1.mp4' controls preload='metadata'></video></td>
+</tr>
+<tr class='exp' id='exp-E1'><td colspan='5'><div class='inner'>
+<div class='subttl'>本镜完整提示词（镜头层关键词已高亮）</div>
+<div class='pblock'>subject_definitions:
+&lt;Subject 1&gt; 是鹄仙，一位年轻男性数字人；他的面部特征、发型与整套服装身份来自 &lt;Picture 1&gt;。
+&lt;Picture 1&gt; 是鹄仙的四视图身份卡，提供其面部、体型、发型与整套服装身份。
+&lt;Subject 2&gt; 是主体所处的环境——一座中国古典庭院外廊与克制赛博朋克科技相融的白天实景；其空间形制、材质与光位氛围参照 &lt;Picture 2&gt;。
+
+summary:
+[reference generation] 一条连续长镜，第一人称：镜头即是 &lt;Subject 1&gt; 的眼睛，他沿廊道向前走着；视野沿廊道向前延伸、尽头是月洞门，两侧朱红柱列与宫灯向后<b class='key'>掠过</b>，左侧庭院里的倒影池与竹丛映入视野，远处是青蓝悬浮科技环与高塔天际线；画面下缘露出他微微抬起的右手与袖口。
+
+retention_analysis:
+&lt;Subject 1&gt;（出现于 [Shot 1]）：fully_preserved - 面部、身份、发型与整套服装来自 &lt;Picture 1&gt;，全程完整保留。
+&lt;Subject 2&gt;（环境，出现于 [Shot 1] 全片）：weak_reference - 只保留外廊这一类空间的形制、材质与光位氛围；&lt;Picture 2&gt; 仅作环境形制与光位氛围的参照；<b class='key'>构图</b>与<b class='key'>机位</b>一律以本提示词的镜头描述为准。
+
+detailed_description:
+成片为单条连续长镜，一镜到底。
+[Shot 1] &lt;Subject 1&gt; 正沿廊道向前走着，视野沿廊道向前延伸、尽头是月洞门；两侧朱红柱列与宫灯自视野两侧向后<b class='key'>掠过</b>，左侧庭院里的倒影池、竹丛与松树映入视野，远处是青蓝悬浮科技环与高塔天际线。这里是那座中国古典庭院外廊与克制赛博朋克科技相融的白天实景。 第一人称：镜头即是 &lt;Subject 1&gt; 的眼睛，画面沿他的视线向前展开；<b class='key'>机位</b>轻微手持晃动。 他微微抬起右手，银灰护臂与浅蓝袖口出现在画面下缘。
+
+overall_soundscape:
+全片是纯环境声段落，以安静的午后庭院底噪贯穿：风穿过廊道、竹叶相互摩擦的沙沙声、远处池水极轻的水面声。
+
+non_diegetic_music:
+N/A
+</div>
+</div></td></tr>
+<tr class='main' id='row-E7' onclick="tog('E7')">
+<td><span class='name'><span class='sid'>E7</span>SnorriCam<span class='en'>Body-mounted</span></span></td>
+<td>主角主导</td>
+<td><div class='vars'>机位固定在主体身上、随他一同步伐移动：主体在画面中的位置与大小基本不变，背景持续向后流动</div></td>
+<td><span class='badge c-base'>① 原生</span><div class='spec'>不挂任何运镜 LoRA</div></td>
+<td><span class='path'>videos/E7.mp4</span><div class='spec'>1080P · 1664×1248 · 10s / 243 帧</div><video src='videos/E7.mp4' controls preload='metadata'></video></td>
+</tr>
+<tr class='exp' id='exp-E7'><td colspan='5'><div class='inner'>
+<div class='subttl'>本镜完整提示词（镜头层关键词已高亮）</div>
+<div class='pblock'>subject_definitions:
+&lt;Subject 1&gt; 是鹄仙，一位年轻男性数字人；他的面部特征、发型与整套服装身份来自 &lt;Picture 1&gt;。
+&lt;Picture 1&gt; 是鹄仙的四视图身份卡，提供其面部、体型、发型与整套服装身份。
+&lt;Subject 2&gt; 是主体所处的环境——一座中国古典庭院外廊与克制赛博朋克科技相融的白天实景；其空间形制、材质与光位氛围参照 &lt;Picture 2&gt;。
+
+summary:
+[reference generation] 一条连续长镜：&lt;Subject 1&gt; 沿廊道向前迈步走着，单手微微抬起正在安静的思考；<b class='key'>机位</b>随他同步移动，他在画面中的位置与大小全程<b class='key'>恒定</b>，背景持续向后流动。
+
+retention_analysis:
+&lt;Subject 1&gt;（出现于 [Shot 1]）：fully_preserved - 面部、身份、发型与整套服装来自 &lt;Picture 1&gt;，全程完整保留。
+&lt;Subject 2&gt;（环境，出现于 [Shot 1] 全片）：weak_reference - 只保留外廊这一类空间的形制、材质与光位氛围；&lt;Picture 2&gt; 仅作环境形制与光位氛围的参照；<b class='key'>构图</b>与<b class='key'>机位</b>一律以本提示词的镜头描述为准。
+
+detailed_description:
+成片为单条连续长镜，一镜到底。
+[Shot 1] &lt;Subject 1&gt; 沿廊道向前迈步走着，单手微微抬起正在安静的思考。这里是那座中国古典庭院外廊与克制赛博朋克科技相融的白天实景。 <b class='key'>景别</b>为中景、<b class='key'>取景</b> &lt;Subject 1&gt; 腰部以上；<b class='key'>机位</b>以跟拍方式随 &lt;Subject 1&gt; 一同移动，&lt;Subject 1&gt; 的整个上半身全程留在画面之内。 他有如把<b class='key'>机位</b>带在身上：<b class='key'>机位</b>随他同步移动，他在画面中的位置与大小全程<b class='key'>恒定</b>，背景持续向后流动。 发丝与衣摆随微风轻摆。
+
+overall_soundscape:
+全片是纯环境声段落，以安静的午后庭院底噪贯穿：风穿过廊道、竹叶相互摩擦的沙沙声、远处池水极轻的水面声。
+
+non_diegetic_music:
+N/A
+</div>
+</div></td></tr>
+<tr class='main' id='row-F3' onclick="tog('F3')">
+<td><span class='name'><span class='sid'>F3</span>斯坦尼康<span class='en'>Steadicam</span></span></td>
+<td>主角主导</td>
+<td><div class='vars'>稳定器跟随：机位平滑漂浮、几乎无抖动，随主体一同前进</div></td>
+<td><span class='badge c-pro'>③ 专用 LoRA</span><div class='loraname'>MMH3-LOCKSTAB-MORE.safetensors</div><div class='spec'>强度 1.0</div><span class='trig'>触发词：lockstab</span></td>
+<td><span class='path'>videos/F3.mp4</span><div class='spec'>1080P · 1664×1248 · 10s / 243 帧</div><video src='videos/F3.mp4' controls preload='metadata'></video></td>
+</tr>
+<tr class='exp' id='exp-F3'><td colspan='5'><div class='inner'>
+<div class='subttl'>本镜完整提示词（镜头层关键词已高亮）</div>
+<div class='pblock'>lockstab
+subject_definitions:
+&lt;Subject 1&gt; 是鹄仙，一位年轻男性数字人；他的面部特征、发型与整套服装身份来自 &lt;Picture 1&gt;。
+&lt;Picture 1&gt; 是鹄仙的四视图身份卡，提供其面部、体型、发型与整套服装身份。
+&lt;Subject 2&gt; 是主体所处的环境——一座中国古典庭院外廊与克制赛博朋克科技相融的白天实景；其空间形制、材质与光位氛围参照 &lt;Picture 2&gt;。
+
+summary:
+[reference generation] 一条连续长镜：&lt;Subject 1&gt; 沿廊道向前走着，单手微微抬起正在安静的思考；<b class='key'>机位</b>以<b class='key'>稳定</b>器平滑地与他同速前进。
+
+retention_analysis:
+&lt;Subject 1&gt;（出现于 [Shot 1]）：fully_preserved - 面部、身份、发型与整套服装来自 &lt;Picture 1&gt;，全程完整保留。
+&lt;Subject 2&gt;（环境，出现于 [Shot 1] 全片）：weak_reference - 只保留外廊这一类空间的形制、材质与光位氛围；&lt;Picture 2&gt; 仅作环境形制与光位氛围的参照；<b class='key'>构图</b>与<b class='key'>机位</b>一律以本提示词的镜头描述为准。
+
+detailed_description:
+成片为单条连续长镜，一镜到底。
+[Shot 1] &lt;Subject 1&gt; 沿廊道向前走着，单手微微抬起正在安静的思考。这里是那座中国古典庭院外廊与克制赛博朋克科技相融的白天实景。 <b class='key'>景别</b>为中景、<b class='key'>取景</b> &lt;Subject 1&gt; 腰部以上；<b class='key'>机位</b>平滑漂浮，画面全程平稳顺滑。 他的步伐平稳，发丝与衣摆随微风轻摆。
+
+overall_soundscape:
+全片是纯环境声段落，以安静的午后庭院底噪贯穿：风穿过廊道、竹叶相互摩擦的沙沙声、远处池水极轻的水面声。
+
+non_diegetic_music:
+N/A
+</div>
+</div></td></tr>
+<tr class='main' id='row-F4' onclick="tog('F4')">
+<td><span class='name'><span class='sid'>F4</span>跟拍<span class='en'>Follow / Tracking</span></span></td>
+<td>主角主导</td>
+<td><div class='vars'>侧向跟拍：机位在主体身侧、以同一步伐并行移动，背景自身后滑过</div></td>
+<td><span class='badge c-pro'>③ 专用 LoRA</span><div class='loraname'>MMH3-LOCKSTAB-MORE.safetensors</div><div class='spec'>强度 1.0</div><span class='trig'>触发词：lockstab</span></td>
+<td><span class='path'>videos/F4.mp4</span><div class='spec'>1080P · 1664×1248 · 10s / 243 帧</div><video src='videos/F4.mp4' controls preload='metadata'></video></td>
+</tr>
+<tr class='exp' id='exp-F4'><td colspan='5'><div class='inner'>
+<div class='subttl'>本镜完整提示词（镜头层关键词已高亮）</div>
+<div class='pblock'>lockstab
+subject_definitions:
+&lt;Subject 1&gt; 是鹄仙，一位年轻男性数字人；他的面部特征、发型与整套服装身份来自 &lt;Picture 1&gt;。
+&lt;Picture 1&gt; 是鹄仙的四视图身份卡，提供其面部、体型、发型与整套服装身份。
+&lt;Subject 2&gt; 是主体所处的环境——一座中国古典庭院外廊与克制赛博朋克科技相融的白天实景；其空间形制、材质与光位氛围参照 &lt;Picture 2&gt;。
+
+summary:
+[reference generation] 一条连续长镜：&lt;Subject 1&gt; 沿廊道向画面右侧走着，单手微微抬起正在安静的思考；<b class='key'>机位</b>在他身侧同速并行<b class='key'>跟随</b>，背景自身的后方滑过。
+
+retention_analysis:
+&lt;Subject 1&gt;（出现于 [Shot 1]）：fully_preserved - 面部、身份、发型与整套服装来自 &lt;Picture 1&gt;，全程完整保留。
+&lt;Subject 2&gt;（环境，出现于 [Shot 1] 全片）：weak_reference - 只保留外廊这一类空间的形制、材质与光位氛围；&lt;Picture 2&gt; 仅作环境形制与光位氛围的参照；<b class='key'>构图</b>与<b class='key'>机位</b>一律以本提示词的镜头描述为准。
+
+detailed_description:
+成片为单条连续长镜，一镜到底。
+[Shot 1] &lt;Subject 1&gt; 沿廊道向画面右侧走着，单手微微抬起正在安静的思考。这里是那座中国古典庭院外廊与克制赛博朋克科技相融的白天实景。 <b class='key'>景别</b>为中景、<b class='key'>取景</b> &lt;Subject 1&gt; 腰部以上；<b class='key'>机位</b>以 &lt;Subject 1&gt; 的步伐沿他身侧同行、朝画面右侧移动；<b class='key'>机位</b>全程停在他身侧，&lt;Subject 1&gt; 的整个上半身留在画面内；&lt;Subject 1&gt; 的大小全程<b class='key'>恒定</b>，背景自身后滑过。 发丝与衣摆随微风轻摆。
+
+overall_soundscape:
+全片是纯环境声段落，以安静的午后庭院底噪贯穿：风穿过廊道、竹叶相互摩擦的沙沙声、远处池水极轻的水面声。
+
+non_diegetic_music:
+N/A
+</div>
+</div></td></tr>
+<tr class='main' id='row-F5' onclick="tog('F5')">
+<td><span class='name'><span class='sid'>F5</span>追逐跟拍<span class='en'>Chase / Running</span></span></td>
+<td>主角主导</td>
+<td><div class='vars'>高速背随：机位在主体身后快速跟随，主体始终背向镜头</div></td>
+<td><span class='badge c-base'>① 原生</span><div class='spec'>不挂任何运镜 LoRA</div></td>
+<td><span class='path'>videos/F5.mp4</span><div class='spec'>1080P · 1664×1248 · 10s / 243 帧</div><video src='videos/F5.mp4' controls preload='metadata'></video></td>
+</tr>
+<tr class='exp' id='exp-F5'><td colspan='5'><div class='inner'>
+<div class='subttl'>本镜完整提示词（镜头层关键词已高亮）</div>
+<div class='pblock'>subject_definitions:
+&lt;Subject 1&gt; 是鹄仙，一位年轻男性数字人；他的面部特征、发型与整套服装身份来自 &lt;Picture 1&gt;。
+&lt;Picture 1&gt; 是鹄仙的四视图身份卡，提供其面部、体型、发型与整套服装身份。
+&lt;Subject 2&gt; 是主体所处的环境——一座中国古典庭院外廊与克制赛博朋克科技相融的白天实景；其空间形制、材质与光位氛围参照 &lt;Picture 2&gt;。
+
+summary:
+[reference generation] 一条连续长镜：&lt;Subject 1&gt; 在廊道中向前快步奔跑、身体前倾；<b class='key'>机位</b>以<b class='key'>快速</b>在他身后<b class='key'>跟随</b>，他始终背向镜头。
+
+retention_analysis:
+&lt;Subject 1&gt;（出现于 [Shot 1]）：fully_preserved - 面部、身份、发型与整套服装来自 &lt;Picture 1&gt;，全程完整保留。
+&lt;Subject 2&gt;（环境，出现于 [Shot 1] 全片）：weak_reference - 只保留外廊这一类空间的形制、材质与光位氛围；&lt;Picture 2&gt; 仅作环境形制与光位氛围的参照；<b class='key'>构图</b>与<b class='key'>机位</b>一律以本提示词的镜头描述为准。
+
+detailed_description:
+成片为单条连续长镜，一镜到底。
+[Shot 1] &lt;Subject 1&gt; 在廊道中向前快步奔跑，身体前倾。这里是那座中国古典庭院外廊与克制赛博朋克科技相融的白天实景。 <b class='key'>景别</b>为中景、<b class='key'>取景</b> &lt;Subject 1&gt; 腰部以上；<b class='key'>机位</b>以<b class='key'>快速</b>在他身后<b class='key'>跟随</b>、进行跟拍；&lt;Subject 1&gt; 的整个上半身全程留在画面内。 他的衣摆被风向后扯起、发丝向后飘动。
+
+overall_soundscape:
+全片是纯环境声段落，以安静的午后庭院底噪贯穿：风穿过廊道、竹叶相互摩擦的沙沙声、远处池水极轻的水面声。
+
+non_diegetic_music:
+N/A
+</div>
+</div></td></tr>
+</table>
+<h2 id='cat1'>机器主导<span class='en'>Camera-driven</span></h2>
+<div class='sub' style='margin-bottom:12px'>主体基本静止，画面的全部运动来自机位自身：摇、移、升降、环绕、旋转、航拍、穿越、手持。　<b>22</b> 镜</div>
+<table><tr><th style='width:262px'>运镜名称</th><th style='width:122px'>运镜类型</th><th style='width:430px'>镜头提示词</th><th style='width:376px'>LoRA 类型</th><th>最佳实践成片</th></tr>
+<tr class='main' id='row-A1' onclick="tog('A1')">
+<td><span class='name'><span class='sid'>A1</span>水平摇镜<span class='en'>Pan</span></span></td>
+<td>机器主导</td>
+<td><div class='vars'>景别中景（腰部以上）；机位以慢速向右摇约 45°；机位原地不动</div></td>
+<td><span class='badge c-base'>① 原生</span><div class='spec'>不挂任何运镜 LoRA</div></td>
+<td><span class='path'>videos/A1_base_v4.mp4</span><div class='spec'>480P · 864×480 · 10s / 243 帧</div><video src='videos/A1_base_v4.mp4' controls preload='metadata'></video></td>
+</tr>
+<tr class='exp' id='exp-A1'><td colspan='5'><div class='inner'>
+<div class='subttl'>本镜完整提示词（镜头层关键词已高亮）</div>
+<div class='pblock'>subject_definitions:
+&lt;Subject 1&gt; 是鹄仙，一位年轻男性数字人；他的面部特征、发型与整套服装身份来自 &lt;Picture 1&gt;。
+&lt;Picture 1&gt; 是鹄仙的四视图身份卡，提供其面部、体型、发型与整套服装身份。
+&lt;Subject 2&gt; 是主体所处的环境——一座中国古典庭院外廊与克制赛博朋克科技相融的白天实景；其空间形制、材质与光位氛围参照 &lt;Picture 2&gt;。
+
+summary:
+[reference generation] 单镜 10 秒，一镜到底。<b class='key'>景别</b>为中景，<b class='key'>取景</b> &lt;Subject 1&gt; 腰部以上；<b class='key'>机位</b>以<b class='key'>慢速</b>向右<b class='key'>摇</b>，<b class='key'>摇</b>幅约 45 度；<b class='key'>机位</b>位置全程固定在同一点。&lt;Subject 1&gt; 站在走廊中，单手微微抬起正在安静的思考，发丝与衣摆随微风轻摆。参考：&lt;Picture 1&gt; 身份与服装，&lt;Picture 2&gt; 场景。
+
+retention_analysis:
+&lt;Subject 1&gt;（出现于 [Shot 1]）：fully_preserved - 面部、身份、发型与整套服装来自 &lt;Picture 1&gt;，全程完整保留。
+&lt;Subject 2&gt;（环境，出现于 [Shot 1] 全片）：weak_reference - 只保留外廊这一类空间的形制、材质与光位氛围；&lt;Picture 2&gt; 仅作环境形制与光位氛围的参照；<b class='key'>构图</b>与<b class='key'>机位</b>一律以本提示词的镜头描述为准。
+
+detailed_description:
+成片为单条连续长镜，一镜到底。&lt;Subject 1&gt; 站在走廊中，单手微微抬起正在安静的思考，发丝与衣摆随微风轻摆。[Shot 1] At 00:00.000 <b class='key'>景别</b>为中景，<b class='key'>取景</b> &lt;Subject 1&gt; 腰部以上；主体为浅栗棕色长发（上半束成松散发髻）、细金属框长方形镜片眼镜、浅蓝白色大袖交领汉服、双前臂银灰金属护臂、黑色绑带卡扣工装裤；场景是一座中国古典庭院外廊与克制赛博朋克科技相融的白天实景，午后阳光自开敞一侧斜射。At 00:09.500 <b class='key'>机位</b>已向右<b class='key'>摇</b>过约 45 度并停稳，<b class='key'>机位</b>位置自始至终固定在同一点。
+
+overall_soundscape:
+全片是纯环境声段落，以安静的午后庭院底噪贯穿：风穿过廊道、竹叶相互摩擦的沙沙声、远处池水极轻的水面声；随摇镜扫过开敞一侧，环境声的空间感自左向右移动，衣料摩擦与轻微呼吸可闻。
+
+non_diegetic_music:
+N/A</div>
+</div></td></tr>
+<tr class='main' id='row-A2' onclick="tog('A2')">
+<td><span class='name'><span class='sid'>A2</span>垂直摇镜<span class='en'>Tilt</span></span></td>
+<td>机器主导</td>
+<td><div class='vars'>景别中景（腰部以上）；机位以慢速向上仰摇约 35°；机位原地不动</div></td>
+<td><span class='badge c-base'>① 原生</span><div class='spec'>不挂任何运镜 LoRA</div></td>
+<td><span class='path'>videos/A2_base_v4.mp4</span><div class='spec'>480P · 864×480 · 10s / 243 帧</div><video src='videos/A2_base_v4.mp4' controls preload='metadata'></video></td>
+</tr>
+<tr class='exp' id='exp-A2'><td colspan='5'><div class='inner'>
+<div class='subttl'>本镜完整提示词（镜头层关键词已高亮）</div>
+<div class='pblock'>subject_definitions:
+&lt;Subject 1&gt; 是鹄仙，一位年轻男性数字人；他的面部特征、发型与整套服装身份来自 &lt;Picture 1&gt;。
+&lt;Picture 1&gt; 是鹄仙的四视图身份卡，提供其面部、体型、发型与整套服装身份。
+&lt;Subject 2&gt; 是主体所处的环境——一座中国古典庭院外廊与克制赛博朋克科技相融的白天实景；其空间形制、材质与光位氛围参照 &lt;Picture 2&gt;。
+
+summary:
+[reference generation] 单镜 10 秒，一镜到底。<b class='key'>景别</b>为中景，<b class='key'>取景</b> &lt;Subject 1&gt; 腰部以上；<b class='key'>机位</b>以<b class='key'>慢速</b>向上仰<b class='key'>摇</b>，仰<b class='key'>摇</b>约 35 度；<b class='key'>机位</b>位置全程固定在同一点。&lt;Subject 1&gt; 站在走廊中，单手微微抬起正在安静的思考，发丝与衣摆随微风轻摆。参考：&lt;Picture 1&gt; 身份与服装，&lt;Picture 2&gt; 场景。
+
+retention_analysis:
+&lt;Subject 1&gt;（出现于 [Shot 1]）：fully_preserved - 面部、身份、发型与整套服装来自 &lt;Picture 1&gt;，全程完整保留。
+&lt;Subject 2&gt;（环境，出现于 [Shot 1] 全片）：weak_reference - 只保留外廊这一类空间的形制、材质与光位氛围；&lt;Picture 2&gt; 仅作环境形制与光位氛围的参照；<b class='key'>构图</b>与<b class='key'>机位</b>一律以本提示词的镜头描述为准。
+
+detailed_description:
+成片为单条连续长镜，一镜到底。&lt;Subject 1&gt; 站在走廊中，单手微微抬起正在安静的思考，发丝与衣摆随微风轻摆。[Shot 1] At 00:00.000 <b class='key'>景别</b>为中景，<b class='key'>取景</b> &lt;Subject 1&gt; 腰部以上；主体为浅栗棕色长发半束发髻、细金属框长方形镜片眼镜、浅蓝白色大袖交领汉服、银灰金属护臂；场景是一座中国古典庭院外廊与克制赛博朋克科技相融的白天实景，午后阳光自开敞一侧斜射。At 00:09.500 <b class='key'>机位</b>已向上仰<b class='key'>摇</b>过约 35 度并停稳，<b class='key'>机位</b>位置自始至终固定在同一点。
+
+overall_soundscape:
+全片是纯环境声段落，以安静的午后庭院底噪贯穿：风穿过廊道、竹叶相互摩擦的沙沙声、远处池水极轻的水面声；随上摇接近檐下，风掠过瓦檐与灯笼轻晃的声音比重上升，衣料摩擦与轻微呼吸可闻。
+
+non_diegetic_music:
+N/A</div>
+</div></td></tr>
+<tr class='main' id='row-B1' onclick="tog('B1')">
+<td><span class='name'><span class='sid'>B1</span>推镜头<span class='en'>Dolly In / Push In</span></span></td>
+<td>机器主导</td>
+<td><div class='vars'>起手中景（腰部以上）；机位以慢速前移推近至头部与肩部特写；焦距不变</div></td>
+<td><span class='badge c-base'>① 原生</span><div class='spec'>不挂任何运镜 LoRA</div></td>
+<td><span class='path'>videos/B1_base_v4.mp4</span><div class='spec'>480P · 864×480 · 10s / 243 帧</div><video src='videos/B1_base_v4.mp4' controls preload='metadata'></video></td>
+</tr>
+<tr class='exp' id='exp-B1'><td colspan='5'><div class='inner'>
+<div class='subttl'>本镜完整提示词（镜头层关键词已高亮）</div>
+<div class='pblock'>subject_definitions:
+&lt;Subject 1&gt; 是鹄仙，一位年轻男性数字人；他的面部特征、发型与整套服装身份来自 &lt;Picture 1&gt;。
+&lt;Picture 1&gt; 是鹄仙的四视图身份卡，提供其面部、体型、发型与整套服装身份。
+&lt;Subject 2&gt; 是主体所处的环境——一座中国古典庭院外廊与克制赛博朋克科技相融的白天实景；其空间形制、材质与光位氛围参照 &lt;Picture 2&gt;。
+
+summary:
+[reference generation] 单镜 10 秒，一镜到底。起手<b class='key'>景别</b>为中景、<b class='key'>取景</b> &lt;Subject 1&gt; 腰部以上；<b class='key'>机位</b>以<b class='key'>慢速</b>前移<b class='key'>推近</b>，<b class='key'>推近</b>贯穿全片持续<b class='key'>稳定</b>；末帧为 &lt;Subject 1&gt; 头部与肩部的特写；镜头<b class='key'>焦距</b>保持不变。&lt;Subject 1&gt; 站在走廊中，单手微微抬起正在安静的思考，发丝与衣摆随微风轻摆。参考：&lt;Picture 1&gt; 身份与服装，&lt;Picture 2&gt; 场景。
+
+retention_analysis:
+&lt;Subject 1&gt;（出现于 [Shot 1]）：fully_preserved - 面部、身份、发型与整套服装来自 &lt;Picture 1&gt;，全程完整保留。
+&lt;Subject 2&gt;（环境，出现于 [Shot 1] 全片）：weak_reference - 只保留外廊这一类空间的形制、材质与光位氛围；&lt;Picture 2&gt; 不约束<b class='key'>构图</b>与<b class='key'>机位</b>，镜头不因它而调整<b class='key'>取景</b>。
+
+detailed_description:
+成片为单条连续长镜，一镜到底、中途不切换。&lt;Subject 1&gt; 站在走廊中，单手微微抬起正在安静的思考，发丝与衣摆随微风轻摆。[Shot 1] At 00:00.000 起手<b class='key'>景别</b>为中景，<b class='key'>取景</b> &lt;Subject 1&gt; 腰部以上；At 00:09.500 <b class='key'>机位</b>已前移<b class='key'>推近</b>至末帧，末帧为 &lt;Subject 1&gt; 头部与肩部的特写；镜头<b class='key'>焦距</b>自始至终保持不变。
+
+overall_soundscape:
+全片是纯环境声段落，以安静的午后庭院底噪贯穿：风穿过廊道、竹叶相互摩擦的沙沙声、远处池水极轻的水面声；随镜头逼近，衣料摩擦与呼吸声逐步增强。
+
+non_diegetic_music:
+N/A</div>
+</div></td></tr>
+<tr class='main' id='row-B2' onclick="tog('B2')">
+<td><span class='name'><span class='sid'>B2</span>拉镜头<span class='en'>Dolly Out / Pull Back</span></span></td>
+<td>机器主导</td>
+<td><div class='vars'>起手中景（腰部以上）；机位以慢速后移拉远至全身景；焦距不变</div></td>
+<td><span class='badge c-base'>① 原生</span><div class='spec'>不挂任何运镜 LoRA</div></td>
+<td><span class='path'>videos/B2_base_v4.mp4</span><div class='spec'>480P · 864×480 · 10s / 243 帧</div><video src='videos/B2_base_v4.mp4' controls preload='metadata'></video></td>
+</tr>
+<tr class='exp' id='exp-B2'><td colspan='5'><div class='inner'>
+<div class='subttl'>本镜完整提示词（镜头层关键词已高亮）</div>
+<div class='pblock'>subject_definitions:
+&lt;Subject 1&gt; 是鹄仙，一位年轻男性数字人；他的面部特征、发型与整套服装身份来自 &lt;Picture 1&gt;。
+&lt;Picture 1&gt; 是鹄仙的四视图身份卡，提供其面部、体型、发型与整套服装身份。
+&lt;Subject 2&gt; 是主体所处的环境——一座中国古典庭院外廊与克制赛博朋克科技相融的白天实景；其空间形制、材质与光位氛围参照 &lt;Picture 2&gt;。
+
+summary:
+[reference generation] 单镜 10 秒，一镜到底。起手<b class='key'>景别</b>为中景、<b class='key'>取景</b> &lt;Subject 1&gt; 腰部以上；<b class='key'>机位</b>以<b class='key'>慢速</b>后移<b class='key'>拉远</b>，<b class='key'>拉远</b>贯穿全片持续<b class='key'>稳定</b>；末帧为 &lt;Subject 1&gt; 从头顶到脚底的全身景；镜头<b class='key'>焦距</b>保持不变。&lt;Subject 1&gt; 站在走廊中，单手微微抬起正在安静的思考，发丝与衣摆随微风轻摆。参考：&lt;Picture 1&gt; 身份与服装，&lt;Picture 2&gt; 场景。
+
+retention_analysis:
+&lt;Subject 1&gt;（出现于 [Shot 1]）：fully_preserved - 面部、身份、发型与整套服装来自 &lt;Picture 1&gt;，全程完整保留。
+&lt;Subject 2&gt;（环境，出现于 [Shot 1] 全片）：weak_reference - 只保留外廊这一类空间的形制、材质与光位氛围；&lt;Picture 2&gt; 不约束<b class='key'>构图</b>与<b class='key'>机位</b>，镜头不因它而调整<b class='key'>取景</b>。
+
+detailed_description:
+成片为单条连续长镜，一镜到底、中途不切换。&lt;Subject 1&gt; 站在走廊中，单手微微抬起正在安静的思考，发丝与衣摆随微风轻摆。[Shot 1] At 00:00.000 起手<b class='key'>景别</b>为中景，<b class='key'>取景</b> &lt;Subject 1&gt; 腰部以上；At 00:09.500 <b class='key'>机位</b>已后移<b class='key'>拉远</b>至末帧，末帧为 &lt;Subject 1&gt; 从头顶到脚底的全身景；镜头<b class='key'>焦距</b>自始至终保持不变。
+
+overall_soundscape:
+全片是纯环境声段落，以安静的午后庭院底噪贯穿：风穿过廊道、竹叶相互摩擦的沙沙声、远处池水极轻的水面声；随镜头后移，人声与衣料摩擦的比重下降。
+
+non_diegetic_music:
+N/A</div>
+</div></td></tr>
+<tr class='main' id='row-B3' onclick="tog('B3')">
+<td><span class='name'><span class='sid'>B3</span>左横移<span class='en'>Truck Left</span></span></td>
+<td>机器主导</td>
+<td><div class='vars'>景别中景（腰部以上）；机位以慢速向左横移、不摆转；末帧主体在画面右侧</div></td>
+<td><span class='badge c-base'>① 原生</span><div class='spec'>不挂任何运镜 LoRA</div></td>
+<td><span class='path'>videos/B3_base_v4.mp4</span><div class='spec'>480P · 864×480 · 10s / 243 帧</div><video src='videos/B3_base_v4.mp4' controls preload='metadata'></video></td>
+</tr>
+<tr class='exp' id='exp-B3'><td colspan='5'><div class='inner'>
+<div class='subttl'>本镜完整提示词（镜头层关键词已高亮）</div>
+<div class='pblock'>subject_definitions:
+&lt;Subject 1&gt; 是鹄仙，一位年轻男性数字人；他的面部特征、发型与整套服装身份来自 &lt;Picture 1&gt;。
+&lt;Picture 1&gt; 是鹄仙的四视图身份卡，提供其面部、体型、发型与整套服装身份。
+&lt;Subject 2&gt; 是主体所处的环境——一座中国古典庭院外廊与克制赛博朋克科技相融的白天实景；其空间形制、材质与光位氛围参照 &lt;Picture 2&gt;。
+
+summary:
+[reference generation] 单镜 10 秒，一镜到底。<b class='key'>景别</b>为中景、<b class='key'>取景</b> &lt;Subject 1&gt; 腰部以上；<b class='key'>机位</b>以<b class='key'>慢速</b>向左<b class='key'>横移</b>；末帧 &lt;Subject 1&gt; 位于画面右侧；<b class='key'>机位</b>只横向侧移、不摆转。&lt;Subject 1&gt; 站在走廊中，单手微微抬起正在安静的思考，发丝与衣摆随微风轻摆。参考：&lt;Picture 1&gt; 身份与服装，&lt;Picture 2&gt; 场景。
+
+retention_analysis:
+&lt;Subject 1&gt;（出现于 [Shot 1]）：fully_preserved - 面部、身份、发型与整套服装来自 &lt;Picture 1&gt;，全程完整保留。
+&lt;Subject 2&gt;（环境，出现于 [Shot 1] 全片）：weak_reference - 只保留外廊这一类空间的形制、材质与光位氛围；&lt;Picture 2&gt; 不约束<b class='key'>构图</b>与<b class='key'>机位</b>，镜头不因它而调整<b class='key'>取景</b>。
+
+detailed_description:
+成片为单条连续长镜，一镜到底、中途不切换。&lt;Subject 1&gt; 站在走廊中，单手微微抬起正在安静的思考，发丝与衣摆随微风轻摆。[Shot 1] At 00:00.000 <b class='key'>景别</b>为中景，<b class='key'>取景</b> &lt;Subject 1&gt; 腰部以上；At 00:09.500 <b class='key'>机位</b>已向左<b class='key'>横移</b>，末帧 &lt;Subject 1&gt; 位于画面右侧；<b class='key'>机位</b>自始至终只侧移、不摆转。
+
+overall_soundscape:
+全片是纯环境声段落，以安静的午后庭院底噪贯穿：风穿过廊道、竹叶相互摩擦的沙沙声、远处池水极轻的水面声；随横移方向改变，环境声的声像自右向左移动。
+
+non_diegetic_music:
+N/A</div>
+</div></td></tr>
+<tr class='main' id='row-B4' onclick="tog('B4')">
+<td><span class='name'><span class='sid'>B4</span>右横移<span class='en'>Truck Right</span></span></td>
+<td>机器主导</td>
+<td><div class='vars'>景别中景（腰部以上）；机位以慢速向右横移、不摆转</div></td>
+<td><span class='badge c-base'>① 原生</span><div class='spec'>不挂任何运镜 LoRA</div></td>
+<td><span class='path'>videos/B4_base_v4.mp4</span><div class='spec'>480P · 864×480 · 10s / 243 帧</div><video src='videos/B4_base_v4.mp4' controls preload='metadata'></video></td>
+</tr>
+<tr class='exp' id='exp-B4'><td colspan='5'><div class='inner'>
+<div class='subttl'>本镜完整提示词（镜头层关键词已高亮）</div>
+<div class='pblock'>subject_definitions:
+&lt;Subject 1&gt; 是鹄仙，一位年轻男性数字人；他的面部特征、发型与整套服装身份来自 &lt;Picture 1&gt;。
+&lt;Picture 1&gt; 是鹄仙的四视图身份卡，提供其面部、体型、发型与整套服装身份。
+&lt;Subject 2&gt; 是主体所处的环境——一座中国古典庭院外廊与克制赛博朋克科技相融的白天实景；其空间形制、材质与光位氛围参照 &lt;Picture 2&gt;。
+
+summary:
+[reference generation] 单镜 10 秒，一镜到底。<b class='key'>景别</b>为中景、<b class='key'>取景</b> &lt;Subject 1&gt; 腰部以上；<b class='key'>机位</b>以<b class='key'>慢速</b>向右<b class='key'>横移</b>；<b class='key'>机位</b>只横向侧移、不摆转。&lt;Subject 1&gt; 站在走廊中，单手微微抬起正在安静的思考，发丝与衣摆随微风轻摆。参考：&lt;Picture 1&gt; 身份与服装，&lt;Picture 2&gt; 场景。
+
+retention_analysis:
+&lt;Subject 1&gt;（出现于 [Shot 1]）：fully_preserved - 面部、身份、发型与整套服装来自 &lt;Picture 1&gt;，全程完整保留。
+&lt;Subject 2&gt;（环境，出现于 [Shot 1] 全片）：weak_reference - 只保留外廊这一类空间的形制、材质与光位氛围；&lt;Picture 2&gt; 不约束<b class='key'>构图</b>与<b class='key'>机位</b>，镜头不因它而调整<b class='key'>取景</b>。
+
+detailed_description:
+成片为单条连续长镜，一镜到底、中途不切换。&lt;Subject 1&gt; 站在走廊中，单手微微抬起正在安静的思考，发丝与衣摆随微风轻摆。[Shot 1] At 00:00.000 <b class='key'>景别</b>为中景，<b class='key'>取景</b> &lt;Subject 1&gt; 腰部以上；At 00:09.500 <b class='key'>机位</b>已向右<b class='key'>横移</b>；<b class='key'>机位</b>自始至终只侧移、不摆转。
+
+overall_soundscape:
+全片是纯环境声段落，以安静的午后庭院底噪贯穿：风穿过廊道、竹叶相互摩擦的沙沙声、远处池水极轻的水面声；随横移方向改变，环境声的声像自左向右移动。
+
+non_diegetic_music:
+N/A</div>
+</div></td></tr>
+<tr class='main' id='row-B5' onclick="tog('B5')">
+<td><span class='name'><span class='sid'>B5</span>升镜<span class='en'>Pedestal / Boom Up</span></span></td>
+<td>机器主导</td>
+<td><div class='vars'>景别中景（腰部以上）；机位以慢速垂直升高、保持水平</div></td>
+<td><span class='badge c-base'>① 原生</span><div class='spec'>不挂任何运镜 LoRA</div></td>
+<td><span class='path'>videos/B5_base_v4.mp4</span><div class='spec'>480P · 864×480 · 10s / 243 帧</div><video src='videos/B5_base_v4.mp4' controls preload='metadata'></video></td>
+</tr>
+<tr class='exp' id='exp-B5'><td colspan='5'><div class='inner'>
+<div class='subttl'>本镜完整提示词（镜头层关键词已高亮）</div>
+<div class='pblock'>subject_definitions:
+&lt;Subject 1&gt; 是鹄仙，一位年轻男性数字人；他的面部特征、发型与整套服装身份来自 &lt;Picture 1&gt;。
+&lt;Picture 1&gt; 是鹄仙的四视图身份卡，提供其面部、体型、发型与整套服装身份。
+&lt;Subject 2&gt; 是主体所处的环境——一座中国古典庭院外廊与克制赛博朋克科技相融的白天实景；其空间形制、材质与光位氛围参照 &lt;Picture 2&gt;。
+
+summary:
+[reference generation] 单镜 10 秒，一镜到底。<b class='key'>景别</b>为中景、<b class='key'>取景</b> &lt;Subject 1&gt; 腰部以上；<b class='key'>机位</b>以<b class='key'>慢速</b><b class='key'>垂直</b>升高；<b class='key'>机位</b>保持<b class='key'>水平</b>。&lt;Subject 1&gt; 站在走廊中，单手微微抬起正在安静的思考，发丝与衣摆随微风轻摆。参考：&lt;Picture 1&gt; 身份与服装，&lt;Picture 2&gt; 场景。
+
+retention_analysis:
+&lt;Subject 1&gt;（出现于 [Shot 1]）：fully_preserved - 面部、身份、发型与整套服装来自 &lt;Picture 1&gt;，全程完整保留。
+&lt;Subject 2&gt;（环境，出现于 [Shot 1] 全片）：weak_reference - 只保留外廊这一类空间的形制、材质与光位氛围；&lt;Picture 2&gt; 不约束<b class='key'>构图</b>与<b class='key'>机位</b>，镜头不因它而调整<b class='key'>取景</b>。
+
+detailed_description:
+成片为单条连续长镜，一镜到底、中途不切换。&lt;Subject 1&gt; 站在走廊中，单手微微抬起正在安静的思考，发丝与衣摆随微风轻摆。[Shot 1] At 00:00.000 <b class='key'>景别</b>为中景，<b class='key'>取景</b> &lt;Subject 1&gt; 腰部以上；At 00:09.500 <b class='key'>机位</b>已<b class='key'>垂直</b>升高至高位；<b class='key'>机位</b>自始至终保持<b class='key'>水平</b>。
+
+overall_soundscape:
+全片是纯环境声段落，以安静的午后庭院底噪贯穿：风穿过廊道、竹叶相互摩擦的沙沙声、远处池水极轻的水面声；随镜头升高，风掠过瓦檐的声音比重逐步增大。
+
+non_diegetic_music:
+N/A</div>
+</div></td></tr>
+<tr class='main' id='row-B6' onclick="tog('B6')">
+<td><span class='name'><span class='sid'>B6</span>降镜<span class='en'>Pedestal / Boom Down</span></span></td>
+<td>机器主导</td>
+<td><div class='vars'>景别中景（腰部以上）；机位以慢速垂直下降、保持水平</div></td>
+<td><span class='badge c-base'>① 原生</span><div class='spec'>不挂任何运镜 LoRA</div></td>
+<td><span class='path'>videos/B6_base_v4.mp4</span><div class='spec'>480P · 864×480 · 10s / 243 帧</div><video src='videos/B6_base_v4.mp4' controls preload='metadata'></video></td>
+</tr>
+<tr class='exp' id='exp-B6'><td colspan='5'><div class='inner'>
+<div class='subttl'>本镜完整提示词（镜头层关键词已高亮）</div>
+<div class='pblock'>subject_definitions:
+&lt;Subject 1&gt; 是鹄仙，一位年轻男性数字人；他的面部特征、发型与整套服装身份来自 &lt;Picture 1&gt;。
+&lt;Picture 1&gt; 是鹄仙的四视图身份卡，提供其面部、体型、发型与整套服装身份。
+&lt;Subject 2&gt; 是主体所处的环境——一座中国古典庭院外廊与克制赛博朋克科技相融的白天实景；其空间形制、材质与光位氛围参照 &lt;Picture 2&gt;。
+
+summary:
+[reference generation] 单镜 10 秒，一镜到底。<b class='key'>景别</b>为中景、<b class='key'>取景</b> &lt;Subject 1&gt; 腰部以上；<b class='key'>机位</b>以<b class='key'>慢速</b><b class='key'>垂直</b>下降；<b class='key'>机位</b>保持<b class='key'>水平</b>。&lt;Subject 1&gt; 站在走廊中，单手微微抬起正在安静的思考，发丝与衣摆随微风轻摆。参考：&lt;Picture 1&gt; 身份与服装，&lt;Picture 2&gt; 场景。
+
+retention_analysis:
+&lt;Subject 1&gt;（出现于 [Shot 1]）：fully_preserved - 面部、身份、发型与整套服装来自 &lt;Picture 1&gt;，全程完整保留。
+&lt;Subject 2&gt;（环境，出现于 [Shot 1] 全片）：weak_reference - 只保留外廊这一类空间的形制、材质与光位氛围；&lt;Picture 2&gt; 不约束<b class='key'>构图</b>与<b class='key'>机位</b>，镜头不因它而调整<b class='key'>取景</b>。
+
+detailed_description:
+成片为单条连续长镜，一镜到底、中途不切换。&lt;Subject 1&gt; 站在走廊中，单手微微抬起正在安静的思考，发丝与衣摆随微风轻摆。[Shot 1] At 00:00.000 <b class='key'>景别</b>为中景，<b class='key'>取景</b> &lt;Subject 1&gt; 腰部以上；At 00:09.500 <b class='key'>机位</b>已<b class='key'>垂直</b>下降；<b class='key'>机位</b>自始至终保持<b class='key'>水平</b>。
+
+overall_soundscape:
+全片是纯环境声段落，以安静的午后庭院底噪贯穿：风穿过廊道、竹叶相互摩擦的沙沙声、远处池水极轻的水面声；随镜头下沉接近主体，衣料摩擦与呼吸声比重上升。
+
+non_diegetic_music:
+N/A</div>
+</div></td></tr>
+<tr class='main' id='row-B7' onclick="tog('B7')">
+<td><span class='name'><span class='sid'>B7</span>弧形横移<span class='en'>Arc</span></span></td>
+<td>机器主导</td>
+<td><div class='vars'>景别中景（腰部以上）；机位以慢速沿弧线绕主体向镜头右侧移动约 90°；主体原地不转身</div></td>
+<td><span class='badge c-base'>① 原生</span><div class='spec'>不挂任何运镜 LoRA</div></td>
+<td><span class='path'>videos/B7_base_v4.mp4</span><div class='spec'>480P · 864×480 · 10s / 243 帧</div><video src='videos/B7_base_v4.mp4' controls preload='metadata'></video></td>
+</tr>
+<tr class='exp' id='exp-B7'><td colspan='5'><div class='inner'>
+<div class='subttl'>本镜完整提示词（镜头层关键词已高亮）</div>
+<div class='pblock'>subject_definitions:
+&lt;Subject 1&gt; 是鹄仙，一位年轻男性数字人；他的面部特征、发型与整套服装身份来自 &lt;Picture 1&gt;。
+&lt;Picture 1&gt; 是鹄仙的四视图身份卡，提供其面部、体型、发型与整套服装身份。
+&lt;Subject 2&gt; 是主体所处的环境——一座中国古典庭院外廊与克制赛博朋克科技相融的白天实景；其空间形制、材质与光位氛围参照 &lt;Picture 2&gt;。
+
+summary:
+[reference generation] 单镜 10 秒，一镜到底。<b class='key'>景别</b>为中景、<b class='key'>取景</b> &lt;Subject 1&gt; 腰部以上；<b class='key'>机位</b>沿<b class='key'>弧线</b>以<b class='key'>慢速</b>绕 &lt;Subject 1&gt; 向镜头右侧移动，<b class='key'>弧线</b>约 90 度；<b class='key'>机位</b>始终把 &lt;Subject 1&gt; 保持在画面中央；&lt;Subject 1&gt; 保持这一站姿与朝向、留在原地。&lt;Subject 1&gt; 站在走廊中，单手微微抬起正在安静的思考，发丝与衣摆随微风轻摆。参考：&lt;Picture 1&gt; 身份与服装，&lt;Picture 2&gt; 场景。
+
+retention_analysis:
+&lt;Subject 1&gt;（出现于 [Shot 1]）：fully_preserved - 面部、身份、发型与整套服装来自 &lt;Picture 1&gt;，全程完整保留。
+&lt;Subject 2&gt;（环境，出现于 [Shot 1] 全片）：weak_reference - 只保留外廊这一类空间的形制、材质与光位氛围；&lt;Picture 2&gt; 不约束<b class='key'>构图</b>与<b class='key'>机位</b>，镜头不因它而调整<b class='key'>取景</b>。
+
+detailed_description:
+成片为单条连续长镜，一镜到底、中途不切换。&lt;Subject 1&gt; 站在走廊中，单手微微抬起正在安静的思考，发丝与衣摆随微风轻摆。[Shot 1] At 00:00.000 <b class='key'>景别</b>为中景，<b class='key'>取景</b> &lt;Subject 1&gt; 腰部以上；At 00:09.500 <b class='key'>机位</b>已沿<b class='key'>弧线</b>绕行约 90 度；&lt;Subject 1&gt; 全程保持这一站姿与朝向、留在原地。
+
+overall_soundscape:
+全片是纯环境声段落，以安静的午后庭院底噪贯穿：风穿过廊道、竹叶相互摩擦的沙沙声、远处池水极轻的水面声；随机位沿弧线移动，环境声的声像自右向左连续移动。
+
+non_diegetic_music:
+N/A</div>
+</div></td></tr>
+<tr class='main' id='row-B8' onclick="tog('B8')">
+<td><span class='name'><span class='sid'>B8</span>摇臂<span class='en'>Crane / Jib</span></span></td>
+<td>机器主导</td>
+<td><div class='vars'>起手中景（腰部以上）；机位以慢速长距离升高并向下俯摇、保持主体留在画面内</div></td>
+<td><span class='badge c-base'>① 原生</span><div class='spec'>不挂任何运镜 LoRA</div></td>
+<td><span class='path'>videos/B8_base_v4.mp4</span><div class='spec'>480P · 864×480 · 10s / 243 帧</div><video src='videos/B8_base_v4.mp4' controls preload='metadata'></video></td>
+</tr>
+<tr class='exp' id='exp-B8'><td colspan='5'><div class='inner'>
+<div class='subttl'>本镜完整提示词（镜头层关键词已高亮）</div>
+<div class='pblock'>subject_definitions:
+&lt;Subject 1&gt; 是鹄仙，一位年轻男性数字人；他的面部特征、发型与整套服装身份来自 &lt;Picture 1&gt;。
+&lt;Picture 1&gt; 是鹄仙的四视图身份卡，提供其面部、体型、发型与整套服装身份。
+&lt;Subject 2&gt; 是主体所处的环境——一座中国古典庭院外廊与克制赛博朋克科技相融的白天实景；其空间形制、材质与光位氛围参照 &lt;Picture 2&gt;。
+
+summary:
+[reference generation] 单镜 10 秒，一镜到底。起手<b class='key'>景别</b>为中景、<b class='key'>取景</b> &lt;Subject 1&gt; 腰部以上；<b class='key'>机位</b>以<b class='key'>慢速</b>一次长距离升高至高位；同时向下俯<b class='key'>摇</b>，以保持 &lt;Subject 1&gt; 留在画面内。&lt;Subject 1&gt; 站在走廊中，单手微微抬起正在安静的思考，发丝与衣摆随微风轻摆。参考：&lt;Picture 1&gt; 身份与服装，&lt;Picture 2&gt; 场景。
+
+retention_analysis:
+&lt;Subject 1&gt;（出现于 [Shot 1]）：fully_preserved - 面部、身份、发型与整套服装来自 &lt;Picture 1&gt;，全程完整保留。
+&lt;Subject 2&gt;（环境，出现于 [Shot 1] 全片）：weak_reference - 只保留外廊这一类空间的形制、材质与光位氛围；&lt;Picture 2&gt; 不约束<b class='key'>构图</b>与<b class='key'>机位</b>，镜头不因它而调整<b class='key'>取景</b>。
+
+detailed_description:
+成片为单条连续长镜，一镜到底、中途不切换。&lt;Subject 1&gt; 站在走廊中，单手微微抬起正在安静的思考，发丝与衣摆随微风轻摆。[Shot 1] At 00:00.000 起手<b class='key'>景别</b>为中景，<b class='key'>取景</b> &lt;Subject 1&gt; 腰部以上；At 00:09.500 <b class='key'>机位</b>已升高至高位；全程向下俯<b class='key'>摇</b>，以保持 &lt;Subject 1&gt; 留在画面内。
+
+overall_soundscape:
+全片是纯环境声段落，以安静的午后庭院底噪贯穿：风穿过廊道、竹叶相互摩擦的沙沙声、远处池水极轻的水面声；随着机位升高，风声所占比重逐步增大，衣料摩擦与轻微呼吸始终可闻。
+
+non_diegetic_music:
+N/A</div>
+</div></td></tr>
+<tr class='main' id='row-C1' onclick="tog('C1')">
+<td><span class='name'><span class='sid'>C1</span>半环绕<span class='en'>180° Arc Orbit</span></span></td>
+<td>机器主导</td>
+<td><div class='vars'>景别中景（腰部以上）；机位以慢速沿弧线绕主体向镜头右侧移动约 180°，保持主体在画面中央</div></td>
+<td><span class='badge c-base'>① 原生</span><div class='spec'>不挂任何运镜 LoRA</div></td>
+<td><span class='path'>videos/C1_base_v4.mp4</span><div class='spec'>480P · 864×480 · 10s / 243 帧</div><video src='videos/C1_base_v4.mp4' controls preload='metadata'></video></td>
+</tr>
+<tr class='exp' id='exp-C1'><td colspan='5'><div class='inner'>
+<div class='subttl'>本镜完整提示词（镜头层关键词已高亮）</div>
+<div class='pblock'>subject_definitions:
+&lt;Subject 1&gt; 是鹄仙，一位年轻男性数字人；他的面部特征、发型与整套服装身份来自 &lt;Picture 1&gt;。
+&lt;Picture 1&gt; 是鹄仙的四视图身份卡，提供其面部、体型、发型与整套服装身份。
+&lt;Subject 2&gt; 是主体所处的环境——一座中国古典庭院外廊与克制赛博朋克科技相融的白天实景；其空间形制、材质与光位氛围参照 &lt;Picture 2&gt;。
+
+summary:
+[reference generation] 一条连续长镜：&lt;Subject 1&gt; 站在走廊中，单手微微抬起正在安静的思考，发丝与衣摆随微风轻摆。
+
+retention_analysis:
+&lt;Subject 1&gt;（出现于 [Shot 1]）：fully_preserved - 面部、身份、发型与整套服装来自 &lt;Picture 1&gt;，<b class='key'>环绕</b>全程完整保留，在画面中的位置与大小保持不变。
+&lt;Subject 2&gt;（环境，出现于 [Shot 1] 全片）：weak_reference - 只保留外廊这一类空间的形制、材质与光位氛围；&lt;Picture 2&gt; 不约束<b class='key'>构图</b>与<b class='key'>机位</b>，镜头不因它而调整<b class='key'>取景</b>。
+
+detailed_description:
+成片为单条连续长镜，一镜到底、中途不切换。
+[Shot 1] &lt;Subject 1&gt; 站在走廊中，单手微微抬起正在安静的思考；这里是那座中国古典庭院外廊与克制赛博朋克科技相融的白天实景。 <b class='key'>景别</b>为中景、<b class='key'>取景</b> &lt;Subject 1&gt; 腰部以上；<b class='key'>机位</b>以<b class='key'>慢速</b>沿<b class='key'>弧线</b>绕 &lt;Subject 1&gt; 向镜头右侧移动，<b class='key'>弧线</b>约 180 度；<b class='key'>机位</b>始终把 &lt;Subject 1&gt; 保持在画面中央；&lt;Subject 1&gt; 保持这一站姿与朝向、留在原地。发丝与衣摆随微风轻摆。
+
+overall_soundscape:
+全片是纯环境声段落，以安静的午后庭院底噪贯穿：风穿过廊道、竹叶相互摩擦的沙沙声、远处池水极轻的水面声；随环绕方位改变，环境声的左右方位与远近连续变化。
+
+non_diegetic_music:
+N/A</div>
+</div></td></tr>
+<tr class='main' id='row-C2' onclick="tog('C2')">
+<td><span class='name'><span class='sid'>C2</span>全环绕<span class='en'>360° Orbit</span></span></td>
+<td>机器主导</td>
+<td><div class='vars'>景别中景（腰部以上）；机位以快速绕主体转满一整圈、末帧回到正面</div></td>
+<td><span class='badge c-pro'>③ 专用 LoRA</span><div class='loraname'>minimax_h3_flf2v_lora_v1.safetensors</div><div class='spec'>强度 1.0</div><span class='trig'>触发词：整段 360-orbit caption（534 字，须置于提示词最前）</span></td>
+<td><span class='path'>videos/C2_b360_v2.mp4</span><div class='spec'>480P · 864×480 · 10s / 243 帧</div><video src='videos/C2_b360_v2.mp4' controls preload='metadata'></video></td>
+</tr>
+<tr class='exp' id='exp-C2'><td colspan='5'><div class='inner'>
+<div class='subttl'>本镜完整提示词（镜头层关键词已高亮）</div>
+<div class='pblock'>One frozen instant. Only the camera moves. In a continuous 360 orbit. Preserve every person and object in exactly the same world position, orientation, shape and pose throughout the shot. Airborne objects remain suspended at the captured height and angle: no wobbling, shaking, spinning, drifting, falling or continued action. Keep faces, hands, clothing, liquids and the background motionless while retaining their natural appearance. Camera parallax is the only source of apparent movement. No cuts, zoom, morphing or added objects.
+subject_definitions:
+&lt;Subject 1&gt; 是鹄仙，一位年轻男性数字人；他的面部特征、发型与整套服装身份来自 &lt;Picture 1&gt;。
+&lt;Picture 1&gt; 是鹄仙的四视图身份卡，提供其面部、体型、发型与整套服装身份。
+&lt;Subject 2&gt; 是主体所处的环境——一座中国古典庭院外廊与克制赛博朋克科技相融的白天实景；其空间形制、材质与光位氛围参照 &lt;Picture 2&gt;。
+
+summary:
+[reference generation] 单镜 10 秒，一镜到底。起手<b class='key'>构图</b>锁定为半身中近景（腰部以上）：&lt;Subject 1&gt; 正面朝向镜头、位于画面正中，面部位于画面上半部中央、清晰可辨；随后<b class='key'>机位</b>以主体为圆心、保持<b class='key'>恒定</b>距离与<b class='key'>恒定</b><b class='key'>机位</b><b class='key'>高度</b>，沿<b class='key'>水平</b>圆周<b class='key'>顺时针</b>以<b class='key'>恒定</b>角<b class='key'>速度</b>连续转动<b class='key'>一整圈</b> 360°，视线始终锁定主体，三分之一处转到 120°、三分之二处转到 240°、末点<b class='key'>转满</b> 360° 回到起手正面。主体处在正常的午后环境里：微风持续吹过外廊，他的发丝与衣摆随风持续飘动，光柱中的尘埃持续浮动。参考：&lt;Picture 1&gt; 身份与服装，&lt;Picture 2&gt; 场景。
+
+retention_analysis:
+&lt;Subject 1&gt;（出现于 [Shot 1]）：fully_preserved - 面部、身份、发型与整套服装来自 &lt;Picture 1&gt;，<b class='key'>环绕</b>全程完整保留，在画面中的位置与大小保持不变。
+&lt;Subject 2&gt;（环境，出现于 [Shot 1] 全片）：weak_reference - 只保留外廊这一类空间的形制、材质与光位氛围；&lt;Picture 2&gt; 不约束<b class='key'>构图</b>与<b class='key'>机位</b>，镜头不因它而调整<b class='key'>取景</b>。
+
+detailed_description:
+成片为单条连续长镜，一镜到底、中途不切换。[Shot 1] At 00:00.000 起手<b class='key'>构图</b>锁定为半身中近景（腰部以上）：主体正面朝向镜头、位于画面正中，面部位于画面上半部中央、清晰可辨，画面下缘裁到深色宽腰封与紫色流苏坠饰的位置；微风吹过外廊，他的发丝与衣摆正处于被风带起的飘动姿态上，光柱中的尘埃悬浮着缓缓浮动；场景是一座中国古典庭院外廊与克制赛博朋克科技相融的白天实景，午后阳光自开敞一侧斜射。镜头左前方很近处始终有一根朱红木柱的柱身参与<b class='key'>取景</b>，它随镜头移动产生的近景<b class='key'>视差</b>，是画面里判断「<b class='key'>机位</b>在移动、而<b class='key'>焦距</b>没有变」的依据。At 00:03.375 <b class='key'>机位</b>已沿圆周<b class='key'>顺时针</b><b class='key'>匀速</b>转过 120°，即全圈的三分之一处：可见他右侧的侧脸轮廓与右肩，身后的背景换成外廊纵深方向的柱列，右侧庭院石栏杆与倒影池进入画面；发丝仍在风中飘动。At 00:06.708 转过 240°，即全圈的三分之二处：<b class='key'>机位</b>来到主体左前方，可见他的左脸轮廓与左肩，深色木格棂窗隔扇墙与石雕花盆进入画面。At 00:10.083 <b class='key'>转满</b> 360°：末帧回到与起手完全一致的正面<b class='key'>构图</b>，主体仍位于画面正中、面部位于画面上半部中央。全程<b class='key'>机位</b>以<b class='key'>恒定</b>角<b class='key'>速度</b>连续转动（约每秒 35.5 度），转动方向自始至终保持<b class='key'>顺时针</b>、<b class='key'>环绕</b><b class='key'>角度</b>单调递增至 360°，主体的发丝与衣摆随风持续飘动、尘埃持续浮动，三者共同构成画面里持续进行的运动。
+
+overall_soundscape:
+全片是纯环境声段落，以安静的午后庭院底噪贯穿：风穿过廊道、竹叶相互摩擦的沙沙声、远处池水极轻的水面声；随环绕方位改变，环境声的左右方位与远近连续变化。
+
+non_diegetic_music:
+N/A</div>
+</div></td></tr>
+<tr class='main' id='row-C3' onclick="tog('C3')">
+<td><span class='name'><span class='sid'>C3</span>子弹时间<span class='en'>Bullet Time</span></span></td>
+<td>机器主导</td>
+<td><div class='vars'>约 3 秒；起手瞬间微风吹起发丝与尘埃后立即凝滞；机位以高速绕主体转满一整圈</div></td>
+<td><span class='badge c-pro'>③ 专用 LoRA</span><div class='loraname'>minimax_h3_flf2v_lora_v1.safetensors</div><div class='spec'>强度 1.0</div><span class='trig'>触发词：整段 360-orbit caption（534 字，须置于提示词最前）</span></td>
+<td><span class='path'>videos/C3.mp4</span><div class='spec'>1080P · 1664×1248 · 3s / 73 帧</div><video src='videos/C3.mp4' controls preload='metadata'></video></td>
+</tr>
+<tr class='exp' id='exp-C3'><td colspan='5'><div class='inner'>
+<div class='subttl'>本镜完整提示词（镜头层关键词已高亮）</div>
+<div class='pblock'>One frozen instant. Only the camera moves. In a continuous 360 orbit. Preserve every person and object in exactly the same world position, orientation, shape and pose throughout the shot. Airborne objects remain suspended at the captured height and angle: no wobbling, shaking, spinning, drifting, falling or continued action. Keep faces, hands, clothing, liquids and the background motionless while retaining their natural appearance. Camera parallax is the only source of apparent movement. No cuts, zoom, morphing or added objects.
+subject_definitions:
+&lt;Subject 1&gt; 是鹄仙，一位年轻男性数字人；他的面部特征、发型与整套服装身份来自 &lt;Picture 1&gt;。
+&lt;Picture 1&gt; 是鹄仙的四视图身份卡，提供其面部、体型、发型与整套服装身份。
+&lt;Subject 2&gt; 是主体所处的环境——一座中国古典庭院外廊与克制赛博朋克科技相融的白天实景；其空间形制、材质与光位氛围参照 &lt;Picture 2&gt;。
+
+summary:
+[reference generation] 约 3 秒的一条连续长镜：&lt;Subject 1&gt; 站在走廊中，单手微微抬起正在安静的思考；起手瞬间微风吹起他的发丝与衣摆、光柱中的尘埃悬浮在半空，随后时间立即凝滞，这一切被吹起的姿态与悬浮的尘埃定格在同一瞬间的形态上。
+
+retention_analysis:
+&lt;Subject 1&gt;（出现于 [Shot 1]）：fully_preserved - 面部、身份、发型与整套服装来自 &lt;Picture 1&gt;，<b class='key'>环绕</b>全程完整保留；其姿态与发丝的形态在整个过程中保持冻结、全程<b class='key'>恒定</b>。
+&lt;Subject 2&gt;（环境，出现于 [Shot 1] 全片）：weak_reference - 只保留外廊这一类空间的形制、材质与光位氛围；&lt;Picture 2&gt; 仅作环境形制与光位氛围的参照；<b class='key'>构图</b>与<b class='key'>机位</b>以提示词为准。
+
+detailed_description:
+成片为单条连续长镜，一镜到底。
+[Shot 1] &lt;Subject 1&gt; 站在走廊中，单手微微抬起正在安静的思考；这里是那座中国古典庭院外廊与克制赛博朋克科技相融的白天实景。 <b class='key'>景别</b>为中景、<b class='key'>取景</b> &lt;Subject 1&gt; 腰部以上；<b class='key'>机位</b>以<b class='key'>快速</b>沿<b class='key'>弧线</b>绕 &lt;Subject 1&gt; <b class='key'>转满</b><b class='key'>一整圈</b>，末帧回到正面；&lt;Subject 1&gt; 保持这一站姿与朝向、留在原地。起手瞬间有微风吹过外廊，他的发丝与衣摆正被风带起、光柱中的尘埃悬浮在半空；起手之后时间立即凝滞，那些被吹起的发丝、扬起的衣摆与悬浮的尘埃全部定格在这一瞬间的位置与形态上。
+
+overall_soundscape:
+全片是纯环境声段落，以近乎凝固的安静庭院底噪贯穿：风声与远处池水声被压得很低、保持恒定，环境声的空间感随环绕方位连续变化。
+
+non_diegetic_music:
+N/A</div>
+</div></td></tr>
+<tr class='main' id='row-C5' onclick="tog('C5')">
+<td><span class='name'><span class='sid'>C5</span>翻滚<span class='en'>Barrel Roll</span></span></td>
+<td>机器主导</td>
+<td><div class='vars'>景别中景（腰部以上）；机位以慢速顺时针绕自身光轴翻滚约 360°</div></td>
+<td><span class='badge c-base'>① 原生</span><div class='spec'>不挂任何运镜 LoRA</div></td>
+<td><span class='path'>videos/C5_base_v2.mp4</span><div class='spec'>480P · 864×480 · 10s / 243 帧</div><video src='videos/C5_base_v2.mp4' controls preload='metadata'></video></td>
+</tr>
+<tr class='exp' id='exp-C5'><td colspan='5'><div class='inner'>
+<div class='subttl'>本镜完整提示词（镜头层关键词已高亮）</div>
+<div class='pblock'>subject_definitions:
+&lt;Subject 1&gt; 是鹄仙，一位年轻男性数字人；他的面部特征、发型与整套服装身份来自 &lt;Picture 1&gt;。
+&lt;Picture 1&gt; 是鹄仙的四视图身份卡，提供其面部、体型、发型与整套服装身份。
+&lt;Subject 2&gt; 是主体所处的环境——一座中国古典庭院外廊与克制赛博朋克科技相融的白天实景；其空间形制、材质与光位氛围参照 &lt;Picture 2&gt;。
+
+summary:
+[reference generation] 单镜 10 秒，一镜到底。起手<b class='key'>构图</b>锁定为半身中近景（腰部以上）：&lt;Subject 1&gt; 正面朝向镜头、位于画面正中，面部位于画面上半部中央、清晰可辨；随后<b class='key'>机位</b>位置、<b class='key'>焦距</b>与到主体的距离全部不变，只绕自身光轴自转<b class='key'>一整圈</b>，画面中的天地随之连续翻转，转到半圈时画面完全倒置，末段转回正位、<b class='key'>构图</b>与起手一致。参考：&lt;Picture 1&gt; 身份与服装，&lt;Picture 2&gt; 场景。
+
+retention_analysis:
+&lt;Subject 1&gt;（出现于 [Shot 1]）：fully_preserved - 面部、身份、发型与整套服装来自 &lt;Picture 1&gt;，全程完整保留，仅在画面中随光轴自转改变朝向。
+&lt;Subject 2&gt;（环境，出现于 [Shot 1] 全片）：weak_reference - 只保留外廊这一类空间的形制、材质与光位氛围；&lt;Picture 2&gt; 不约束<b class='key'>构图</b>与<b class='key'>机位</b>，镜头不因它而调整<b class='key'>取景</b>。
+
+detailed_description:
+成片为单条连续长镜，一镜到底、中途不切换。[Shot 1] At 00:00.000 起手<b class='key'>构图</b>锁定为半身中近景（腰部以上）：主体正面朝向镜头、位于画面正中，面部位于画面上半部中央、清晰可辨，画面下缘裁到深色宽腰封与紫色流苏坠饰的位置；场景是一座中国古典庭院外廊与克制赛博朋克科技相融的白天实景，午后阳光自开敞一侧斜射。镜头左前方很近处始终有一根朱红木柱的柱身参与<b class='key'>取景</b>，它随镜头移动产生的近景<b class='key'>视差</b>，是画面里判断「<b class='key'>机位</b>在移动、而<b class='key'>焦距</b>没有变」的依据。At 00:02.500 <b class='key'>机位</b>已绕光轴自转约 90°：画面整体<b class='key'>倾斜</b>成侧躺，竖直的柱列变成横贯画面的斜向线条，石板地面转到画面左侧、宫灯转到画面右侧，主体随画面一同<b class='key'>倾斜</b>、面部仍居画面中央。At 00:05.000 自转约 180°：画面完全倒置，石板地面在画面上方、梁枋与宫灯在下方，柱列自上向下延伸，主体的头部朝向画面下方。At 00:07.500 自转约 270°：画面另一侧<b class='key'>倾斜</b>，柱列变成反向的斜线，石板地面转到画面右侧。At 00:09.500 自转完成整圈 360°、减速并停稳：画面回到正位，<b class='key'>构图</b>与起手完全一致。全程<b class='key'>机位</b>位置、到主体的距离与镜头<b class='key'>焦距</b>均固定不变，画面变化全部来自<b class='key'>机位</b>绕自身光轴的自转。
+
+overall_soundscape:
+全片是纯环境声段落，以安静的午后庭院底噪贯穿：风穿过廊道、竹叶相互摩擦的沙沙声、远处池水极轻的水面声；随画面翻转，环境声的声像方位随之连续旋转。
+
+non_diegetic_music:
+N/A</div>
+</div></td></tr>
+<tr class='main' id='row-D3' onclick="tog('D3')">
+<td><span class='name'><span class='sid'>D3</span>甩镜<span class='en'>Whip Pan</span></span></td>
+<td>机器主导</td>
+<td><div class='vars'>甩镜：起手落在廊边一丛花上，随后极快地向右甩过、落到正在思考的主体身上</div></td>
+<td><span class='badge c-base'>① 原生</span><div class='spec'>不挂任何运镜 LoRA</div></td>
+<td><span class='path'>videos/D3.mp4</span><div class='spec'>1080P · 1664×1248 · 10s / 243 帧</div><video src='videos/D3.mp4' controls preload='metadata'></video></td>
+</tr>
+<tr class='exp' id='exp-D3'><td colspan='5'><div class='inner'>
+<div class='subttl'>本镜完整提示词（镜头层关键词已高亮）</div>
+<div class='pblock'>subject_definitions:
+&lt;Subject 1&gt; 是鹄仙，一位年轻男性数字人；他的面部特征、发型与整套服装身份来自 &lt;Picture 1&gt;。
+&lt;Picture 1&gt; 是鹄仙的四视图身份卡，提供其面部、体型、发型与整套服装身份。
+&lt;Subject 2&gt; 是主体所处的环境——一座中国古典庭院外廊与克制赛博朋克科技相融的白天实景；其空间形制、材质与光位氛围参照 &lt;Picture 2&gt;。
+
+summary:
+[reference generation] 一条连续长镜：画面起初落在外廊边的一丛花上，花随风轻摆；随后镜头以极快的<b class='key'>甩镜</b>向右甩过，落到正在安静思考的 &lt;Subject 1&gt; 身上，并一直停留在他身上直到结束。
+
+retention_analysis:
+&lt;Subject 1&gt;（出现于 [Shot 1]）：fully_preserved - 面部、身份、发型与整套服装来自 &lt;Picture 1&gt;，全程完整保留。
+&lt;Subject 2&gt;（环境，出现于 [Shot 1] 全片）：weak_reference - 只保留外廊这一类空间的形制、材质与光位氛围；&lt;Picture 2&gt; 仅作环境形制与光位氛围的参照；<b class='key'>构图</b>与<b class='key'>机位</b>一律以本提示词的镜头描述为准。
+
+detailed_description:
+成片为单条连续长镜，一镜到底。
+[Shot 1] 画面起初落在外廊边上的一丛花上——花朵位于画面中央、清晰可见，随风轻摆。 这里是那座中国古典庭院外廊与克制赛博朋克科技相融的白天实景。 镜头以极快的<b class='key'>甩镜</b>向右甩过、落到 &lt;Subject 1&gt; 身上，落到他身上时的<b class='key'>取景</b>为中景、腰部以上；此后镜头一直停留在他身上直到片子结束。 &lt;Subject 1&gt; 站在走廊中，单手微微抬起正在安静的思考。
+
+overall_soundscape:
+全片是纯环境声段落，以安静的午后庭院底噪贯穿：风穿过廊道、竹叶相互摩擦的沙沙声、远处池水极轻的水面声。
+
+non_diegetic_music:
+N/A
+</div>
+</div></td></tr>
+<tr class='main' id='row-F1' onclick="tog('F1')">
+<td><span class='name'><span class='sid'>F1</span>手持<span class='en'>Handheld</span></span></td>
+<td>机器主导</td>
+<td><div class='vars'>机位手持：画面持续小幅晃动与漂移（与斯坦尼康的平滑形成对照）</div></td>
+<td><span class='badge c-base'>① 原生</span><div class='spec'>不挂任何运镜 LoRA</div></td>
+<td><span class='path'>videos/F1.mp4</span><div class='spec'>1080P · 1664×1248 · 10s / 243 帧</div><video src='videos/F1.mp4' controls preload='metadata'></video></td>
+</tr>
+<tr class='exp' id='exp-F1'><td colspan='5'><div class='inner'>
+<div class='subttl'>本镜完整提示词（镜头层关键词已高亮）</div>
+<div class='pblock'>subject_definitions:
+&lt;Subject 1&gt; 是鹄仙，一位年轻男性数字人；他的面部特征、发型与整套服装身份来自 &lt;Picture 1&gt;。
+&lt;Picture 1&gt; 是鹄仙的四视图身份卡，提供其面部、体型、发型与整套服装身份。
+&lt;Subject 2&gt; 是主体所处的环境——一座中国古典庭院外廊与克制赛博朋克科技相融的白天实景；其空间形制、材质与光位氛围参照 &lt;Picture 2&gt;。
+
+summary:
+[reference generation] 一条连续长镜：&lt;Subject 1&gt; 站在走廊中，单手微微抬起正在安静的思考；<b class='key'>机位</b>以手持方式持续轻微晃动。
+
+retention_analysis:
+&lt;Subject 1&gt;（出现于 [Shot 1]）：fully_preserved - 面部、身份、发型与整套服装来自 &lt;Picture 1&gt;，全程完整保留。
+&lt;Subject 2&gt;（环境，出现于 [Shot 1] 全片）：weak_reference - 只保留外廊这一类空间的形制、材质与光位氛围；&lt;Picture 2&gt; 仅作环境形制与光位氛围的参照；<b class='key'>构图</b>与<b class='key'>机位</b>一律以本提示词的镜头描述为准。
+
+detailed_description:
+成片为单条连续长镜，一镜到底。
+[Shot 1] &lt;Subject 1&gt; 站在走廊中，单手微微抬起正在安静的思考。这里是那座中国古典庭院外廊与克制赛博朋克科技相融的白天实景。 <b class='key'>景别</b>为中景、<b class='key'>取景</b> &lt;Subject 1&gt; 腰部以上；<b class='key'>机位</b>轻微手持晃动。 发丝与衣摆随微风轻摆。
+
+overall_soundscape:
+全片是纯环境声段落，以安静的午后庭院底噪贯穿：风穿过廊道、竹叶相互摩擦的沙沙声、远处池水极轻的水面声。
+
+non_diegetic_music:
+N/A
+</div>
+</div></td></tr>
+<tr class='main' id='row-F2' onclick="tog('F2')">
+<td><span class='name'><span class='sid'>F2</span>手持晃动<span class='en'>Shaky Cam</span></span></td>
+<td>机器主导</td>
+<td><div class='vars'>机位手持强烈晃动：幅度明显大于轻微手持，画面失衡、临场感强</div></td>
+<td><span class='badge c-base'>① 原生</span><div class='spec'>不挂任何运镜 LoRA</div></td>
+<td><span class='path'>videos/F2.mp4</span><div class='spec'>1080P · 1664×1248 · 10s / 243 帧</div><video src='videos/F2.mp4' controls preload='metadata'></video></td>
+</tr>
+<tr class='exp' id='exp-F2'><td colspan='5'><div class='inner'>
+<div class='subttl'>本镜完整提示词（镜头层关键词已高亮）</div>
+<div class='pblock'>subject_definitions:
+&lt;Subject 1&gt; 是鹄仙，一位年轻男性数字人；他的面部特征、发型与整套服装身份来自 &lt;Picture 1&gt;。
+&lt;Picture 1&gt; 是鹄仙的四视图身份卡，提供其面部、体型、发型与整套服装身份。
+&lt;Subject 2&gt; 是主体所处的环境——一座中国古典庭院外廊与克制赛博朋克科技相融的白天实景；其空间形制、材质与光位氛围参照 &lt;Picture 2&gt;。
+
+summary:
+[reference generation] 一条连续长镜：&lt;Subject 1&gt; 站在走廊中，单手微微抬起正在安静的思考；<b class='key'>机位</b>手持、持续强烈晃动。
+
+retention_analysis:
+&lt;Subject 1&gt;（出现于 [Shot 1]）：fully_preserved - 面部、身份、发型与整套服装来自 &lt;Picture 1&gt;，全程完整保留。
+&lt;Subject 2&gt;（环境，出现于 [Shot 1] 全片）：weak_reference - 只保留外廊这一类空间的形制、材质与光位氛围；&lt;Picture 2&gt; 仅作环境形制与光位氛围的参照；<b class='key'>构图</b>与<b class='key'>机位</b>一律以本提示词的镜头描述为准。
+
+detailed_description:
+成片为单条连续长镜，一镜到底。
+[Shot 1] &lt;Subject 1&gt; 站在走廊中，单手微微抬起正在安静的思考。这里是那座中国古典庭院外廊与克制赛博朋克科技相融的白天实景。 <b class='key'>景别</b>为中景、<b class='key'>取景</b> &lt;Subject 1&gt; 腰部以上；<b class='key'>机位</b>强烈手持晃动。 发丝与衣摆随微风轻摆。
+
+overall_soundscape:
+全片是纯环境声段落，以安静的午后庭院底噪贯穿：风穿过廊道、竹叶相互摩擦的沙沙声、远处池水极轻的水面声。
+
+non_diegetic_music:
+N/A
+</div>
+</div></td></tr>
+<tr class='main' id='row-F6' onclick="tog('F6')">
+<td><span class='name'><span class='sid'>F6</span>无人机航拍<span class='en'>Drone / Aerial</span></span></td>
+<td>机器主导</td>
+<td><div class='vars'>高空航拍：起手即为高高在上的极远景（主体极小），机位在空中持续向前飞行、地面自下方掠过</div></td>
+<td><span class='badge c-pro'>③ 专用 LoRA</span><div class='loraname'>dr0nesh0t_aerial_flyover_000000500.safetensors</div><div class='spec'>强度 1.0</div><div class='soft'>⚠️ drone LoRA 加强效果不明显，<b>与原生没有太大区别</b> → 实践用原生即可；成片保留已出的 1080P drone 版。</div></td>
+<td><span class='path'>videos/F6.mp4</span><div class='spec'>1080P · 1664×1248 · 10s / 243 帧</div><video src='videos/F6.mp4' controls preload='metadata'></video></td>
+</tr>
+<tr class='exp' id='exp-F6'><td colspan='5'><div class='inner'>
+<div class='subttl'>本镜完整提示词（镜头层关键词已高亮）</div>
+<div class='pblock'>subject_definitions:
+&lt;Subject 1&gt; 是鹄仙，一位年轻男性数字人；他的面部特征、发型与整套服装身份来自 &lt;Picture 1&gt;。
+&lt;Picture 1&gt; 是鹄仙的四视图身份卡，提供其面部、体型、发型与整套服装身份。
+&lt;Subject 2&gt; 是主体所处的环境——一座中国古典庭院外廊与克制赛博朋克科技相融的白天实景；其空间形制、材质与光位氛围参照 &lt;Picture 2&gt;。
+
+summary:
+[reference generation] 一条连续长镜：画面是高空俯瞰下的整座庭院与外廊，&lt;Subject 1&gt; 站在廊道中、只是一个小小的身影；<b class='key'>机位</b>在空中持续向前飞行，地面自下方<b class='key'>掠过</b>。
+
+retention_analysis:
+&lt;Subject 1&gt;（出现于 [Shot 1]）：fully_preserved - 面部、身份、发型与整套服装来自 &lt;Picture 1&gt;，全程完整保留。
+&lt;Subject 2&gt;（环境，出现于 [Shot 1] 全片）：weak_reference - 只保留外廊这一类空间的形制、材质与光位氛围；&lt;Picture 2&gt; 仅作环境形制与光位氛围的参照；<b class='key'>构图</b>与<b class='key'>机位</b>一律以本提示词的镜头描述为准。
+
+detailed_description:
+成片为单条连续长镜，一镜到底。
+[Shot 1] 画面起初是高空俯瞰下的整座庭院与外廊：&lt;Subject 1&gt; 站在那条长长的廊道中，从上往下看只是一个小小的身影；庭院的青石铺地、倒影池、竹丛与松树、外廊的朱红柱列，以及远处的高塔天际线在视野里铺展开来。这里是那座中国古典庭院外廊与克制赛博朋克科技相融的白天实景。 <b class='key'>景别</b>为极远景，&lt;Subject 1&gt; 在广阔的空间中显得很小；<b class='key'>机位</b>在空中平稳移动；<b class='key'>机位</b>在空中向前飞行、地面自下方<b class='key'>掠过</b>。 &lt;Subject 1&gt; 站在廊道中，单手微微抬起正在安静的思考。
+
+overall_soundscape:
+全片是纯环境声段落，以安静的午后庭院底噪贯穿：风穿过廊道、竹叶相互摩擦的沙沙声、远处池水极轻的水面声。
+
+non_diegetic_music:
+N/A
+</div>
+</div></td></tr>
+<tr class='main' id='row-F7' onclick="tog('F7')">
+<td><span class='name'><span class='sid'>F7</span>无人机拉升<span class='en'>Drone Pull-up</span></span></td>
+<td>机器主导</td>
+<td><div class='vars'>升空揭示：起手是主体的全身景（清晰），机位持续升高，末帧主体变小、整个场所在他周围展开</div></td>
+<td><span class='badge c-pro'>③ 专用 LoRA</span><div class='loraname'>dr0nesh0t_aerial_flyover_000000500.safetensors</div><div class='spec'>强度 1.0</div><div class='soft'>⚠️ drone LoRA 加强效果不明显，<b>与原生没有太大区别</b> → 实践用原生即可；成片保留已出的 1080P drone 版。</div></td>
+<td><span class='path'>videos/F7.mp4</span><div class='spec'>1080P · 1664×1248 · 10s / 243 帧</div><video src='videos/F7.mp4' controls preload='metadata'></video></td>
+</tr>
+<tr class='exp' id='exp-F7'><td colspan='5'><div class='inner'>
+<div class='subttl'>本镜完整提示词（镜头层关键词已高亮）</div>
+<div class='pblock'>subject_definitions:
+&lt;Subject 1&gt; 是鹄仙，一位年轻男性数字人；他的面部特征、发型与整套服装身份来自 &lt;Picture 1&gt;。
+&lt;Picture 1&gt; 是鹄仙的四视图身份卡，提供其面部、体型、发型与整套服装身份。
+&lt;Subject 2&gt; 是主体所处的环境——一座中国古典庭院外廊与克制赛博朋克科技相融的白天实景；其空间形制、材质与光位氛围参照 &lt;Picture 2&gt;。
+
+summary:
+[reference generation] 一条连续长镜：&lt;Subject 1&gt; 站在庭院的青石铺地上安静思考；<b class='key'>机位</b>持续<b class='key'>垂直</b>上升，他一直升到远远地变得很小，整个场所在他周围展开。
+
+retention_analysis:
+&lt;Subject 1&gt;（出现于 [Shot 1]）：fully_preserved - 面部、身份、发型与整套服装来自 &lt;Picture 1&gt;，全程完整保留。
+&lt;Subject 2&gt;（环境，出现于 [Shot 1] 全片）：weak_reference - 只保留外廊这一类空间的形制、材质与光位氛围；&lt;Picture 2&gt; 仅作环境形制与光位氛围的参照；<b class='key'>构图</b>与<b class='key'>机位</b>一律以本提示词的镜头描述为准。
+
+detailed_description:
+成片为单条连续长镜，一镜到底。
+[Shot 1] &lt;Subject 1&gt; 站在庭院里那段露天的青石铺地上，单手微微抬起正在安静的思考；起手是完整的全身景，他清晰可辨。这里是那座中国古典庭院外廊与克制赛博朋克科技相融的白天实景——庭院敞开着，脚下是开阔的青石铺地，旁边是倒影池与青灰石雕栏杆，头顶是开阔的天空。 <b class='key'>景别</b>为全身景、<b class='key'>取景</b> &lt;Subject 1&gt; 从头顶到脚底；<b class='key'>机位</b><b class='key'>垂直</b>上升；它一直升到 &lt;Subject 1&gt; 远远地变得很小、整个场所在他周围展开。 他脚下的倒影池与青灰石雕栏杆、周围的竹丛松树与远处的高塔天际线随<b class='key'>高度</b>依次展开。
+
+overall_soundscape:
+全片是纯环境声段落，以安静的午后庭院底噪贯穿：风穿过廊道、竹叶相互摩擦的沙沙声、远处池水极轻的水面声。
+
+non_diegetic_music:
+N/A
+</div>
+</div></td></tr>
+<tr class='main' id='row-F8' onclick="tog('F8')">
+<td><span class='name'><span class='sid'>F8</span>穿越镜头<span class='en'>Fly-through</span></span></td>
+<td>机器主导</td>
+<td><div class='vars'>穿越：起手是廊道尽头的月洞门（门洞框住画面），机位向前推进、穿过门洞进入门后的空间</div></td>
+<td><span class='badge c-base'>① 原生</span><div class='spec'>不挂任何运镜 LoRA</div></td>
+<td><span class='path'>videos/F8.mp4</span><div class='spec'>1080P · 1664×1248 · 10s / 243 帧</div><video src='videos/F8.mp4' controls preload='metadata'></video></td>
+</tr>
+<tr class='exp' id='exp-F8'><td colspan='5'><div class='inner'>
+<div class='subttl'>本镜完整提示词（镜头层关键词已高亮）</div>
+<div class='pblock'>subject_definitions:
+&lt;Subject 1&gt; 是鹄仙，一位年轻男性数字人；他的面部特征、发型与整套服装身份来自 &lt;Picture 1&gt;。
+&lt;Picture 1&gt; 是鹄仙的四视图身份卡，提供其面部、体型、发型与整套服装身份。
+&lt;Subject 2&gt; 是主体所处的环境——一座中国古典庭院外廊与克制赛博朋克科技相融的白天实景；其空间形制、材质与光位氛围参照 &lt;Picture 2&gt;。
+
+summary:
+[reference generation] 一条连续长镜：画面起初是廊道尽头的月洞门，门洞框住画面；<b class='key'>机位</b><b class='key'>向前推进</b>、<b class='key'>穿过</b>门洞，进入门后的空间，落到正在安静思考的 &lt;Subject 1&gt; 身上。
+
+retention_analysis:
+&lt;Subject 1&gt;（出现于 [Shot 1]）：fully_preserved - 面部、身份、发型与整套服装来自 &lt;Picture 1&gt;，全程完整保留。
+&lt;Subject 2&gt;（环境，出现于 [Shot 1] 全片）：weak_reference - 只保留外廊这一类空间的形制、材质与光位氛围；&lt;Picture 2&gt; 仅作环境形制与光位氛围的参照；<b class='key'>构图</b>与<b class='key'>机位</b>一律以本提示词的镜头描述为准。
+
+detailed_description:
+成片为单条连续长镜，一镜到底。
+[Shot 1] 画面起初是廊道尽头的月洞门——圆形的门洞把画面框住，门洞里透出门后明亮的庭院与竹丛。这里是那座中国古典庭院外廊与克制赛博朋克科技相融的白天实景。 <b class='key'>机位</b><b class='key'>向前推进</b>；它<b class='key'>穿过</b>那个开口、进入开口之后的空间；落到开口之后时，<b class='key'>取景</b>为中景、<b class='key'>取景</b> &lt;Subject 1&gt; 腰部以上。 <b class='key'>穿过</b>月洞门之后，门后的庭院与廊道铺展开来；&lt;Subject 1&gt; 站在走廊中，单手微微抬起正在安静的思考。
+
+overall_soundscape:
+全片是纯环境声段落，以安静的午后庭院底噪贯穿：风穿过廊道、竹叶相互摩擦的沙沙声、远处池水极轻的水面声。
+
+non_diegetic_music:
+N/A
+</div>
+</div></td></tr>
+<tr class='main' id='row-F9' onclick="tog('F9')">
+<td><span class='name'><span class='sid'>F9</span>遮挡穿越<span class='en'>Through-object / Peek</span></span></td>
+<td>机器主导</td>
+<td><div class='vars'>穿物而过：起手被贴着镜头的前景枝叶挡住，机位以慢速向前穿过枝叶、进入廊道看到主体</div></td>
+<td><span class='badge c-base'>① 原生</span><div class='spec'>不挂任何运镜 LoRA</div></td>
+<td><span class='path'>videos/F9.mp4</span><div class='spec'>1080P · 1664×1248 · 10s / 243 帧</div><video src='videos/F9.mp4' controls preload='metadata'></video></td>
+</tr>
+<tr class='exp' id='exp-F9'><td colspan='5'><div class='inner'>
+<div class='subttl'>本镜完整提示词（镜头层关键词已高亮）</div>
+<div class='pblock'>subject_definitions:
+&lt;Subject 1&gt; 是鹄仙，一位年轻男性数字人；他的面部特征、发型与整套服装身份来自 &lt;Picture 1&gt;。
+&lt;Picture 1&gt; 是鹄仙的四视图身份卡，提供其面部、体型、发型与整套服装身份。
+&lt;Subject 2&gt; 是主体所处的环境——一座中国古典庭院外廊与克制赛博朋克科技相融的白天实景；其空间形制、材质与光位氛围参照 &lt;Picture 2&gt;。
+
+summary:
+[reference generation] 一条连续长镜：画面起初被贴着镜头的一丛花与枝叶挡住，<b class='key'>机位</b>以<b class='key'>慢速</b><b class='key'>向前推进</b>、<b class='key'>穿过</b>枝叶，进入廊道后落到正在安静思考的 &lt;Subject 1&gt; 身上。
+
+retention_analysis:
+&lt;Subject 1&gt;（出现于 [Shot 1]）：fully_preserved - 面部、身份、发型与整套服装来自 &lt;Picture 1&gt;，全程完整保留。
+&lt;Subject 2&gt;（环境，出现于 [Shot 1] 全片）：weak_reference - 只保留外廊这一类空间的形制、材质与光位氛围；&lt;Picture 2&gt; 仅作环境形制与光位氛围的参照；<b class='key'>构图</b>与<b class='key'>机位</b>一律以本提示词的镜头描述为准。
+
+detailed_description:
+成片为单条连续长镜，一镜到底。
+[Shot 1] 画面起初被<b class='key'>前景</b>的一丛花与枝叶挡住——枝叶贴着镜头、清晰可辨，后面的外廊与庭院是虚的。这里是那座中国古典庭院外廊与克制赛博朋克科技相融的白天实景。 <b class='key'>机位</b>以<b class='key'>慢速</b><b class='key'>向前推进</b>；它<b class='key'>穿过</b>那个开口、进入开口之后的空间；落到开口之后时，<b class='key'>取景</b>为中景、<b class='key'>取景</b> &lt;Subject 1&gt; 腰部以上。 镜头<b class='key'>穿过</b>枝叶进入廊道；&lt;Subject 1&gt; 站在走廊中，单手微微抬起正在安静的思考。
+
+overall_soundscape:
+全片是纯环境声段落，以安静的午后庭院底噪贯穿：风穿过廊道、竹叶相互摩擦的沙沙声、远处池水极轻的水面声。
+
+non_diegetic_music:
+N/A
+</div>
+</div></td></tr>
+<tr class='main' id='row-F10' onclick="tog('F10')">
+<td><span class='name'><span class='sid'>F10</span>视差运镜<span class='en'>Parallax</span></span></td>
+<td>机器主导</td>
+<td><div class='vars'>视差：近景柱身固定在镜头与主体之间，机位向左横移时近景柱身与远景柱列产生明显的相对位移</div></td>
+<td><span class='badge c-base'>① 原生</span><div class='spec'>不挂任何运镜 LoRA</div></td>
+<td><span class='path'>videos/F10.mp4</span><div class='spec'>1080P · 1664×1248 · 10s / 243 帧</div><video src='videos/F10.mp4' controls preload='metadata'></video></td>
+</tr>
+<tr class='exp' id='exp-F10'><td colspan='5'><div class='inner'>
+<div class='subttl'>本镜完整提示词（镜头层关键词已高亮）</div>
+<div class='pblock'>subject_definitions:
+&lt;Subject 1&gt; 是鹄仙，一位年轻男性数字人；他的面部特征、发型与整套服装身份来自 &lt;Picture 1&gt;。画面中自始至终只有他这一位人物，画面里出现的每一处身体、每一段衣袖与每一缕头发都只属于这一位人物。
+&lt;Picture 1&gt; 是鹄仙的四视图身份卡，提供其面部、体型、发型与整套服装身份。
+&lt;Subject 2&gt; 是主体所处的环境——一座中国古典庭院外廊与克制赛博朋克科技相融的白天实景；其空间形制、材质与光位氛围参照 &lt;Picture 2&gt;。
+
+summary:
+[reference generation] 一条连续长镜：画面中自始至终只有 &lt;Subject 1&gt; 这一位人物。<b class='key'>机位</b>架在这条外廊上、朝向廊外的庭院一侧，长廊的走向在画面里从左向右横贯——最左侧的近景立着一根朱红木柱的柱身，稍远处的廊道上站着 &lt;Subject 1&gt;，他身后是横向贯穿画面的石栏杆，再往后是庭院水面与对岸的亭台竹林沿左右方向铺开。<b class='key'>机位</b>以<b class='key'>慢速</b>向左<b class='key'>横移</b>，近景柱身与远景景物持续产生相对错位，画面左右方向的空间被拉开。
+
+retention_analysis:
+&lt;Subject 1&gt;（出现于 [Shot 1]）：fully_preserved - 面部、身份、发型与整套服装来自 &lt;Picture 1&gt;，全程完整保留。
+&lt;Subject 2&gt;（环境，出现于 [Shot 1] 全片）：weak_reference - 只保留外廊这一类空间的形制、材质与光位氛围；&lt;Picture 2&gt; 仅作环境形制与光位氛围的参照；<b class='key'>构图</b>与<b class='key'>机位</b>一律以本提示词的镜头描述为准。
+
+detailed_description:
+成片为单条连续长镜，一镜到底。
+[Shot 1] 这里是那座中国古典庭院外廊与克制赛博朋克科技相融的白天实景，长长的外廊从左向右横贯整个画面。画面最左侧的近景处立着一根粗壮的朱红木柱：柱身漆面斑驳、木纹与裂纹清晰锐利，它挡在<b class='key'>机位</b>与 &lt;Subject 1&gt; 之间，柱面上垂着一缕青蓝色的赛博光带。柱子右侧的廊道上，&lt;Subject 1&gt; 站在石栏杆前侧身面向镜头；他身后的石栏杆横向贯穿画面下半部，栏板雕花与石柱头自左向右依次排开；栏杆再往后是铺开的庭院水面、对岸的亭台飞檐与成片的竹丛，它们沿画面左右方向一层层展开。画面最上方是外廊的梁枋与斗拱，一盏宫灯自梁下悬垂，与柱身、栏杆朝同一方向横向延伸。午后偏侧的阳光从画面右侧斜射进来，照亮 &lt;Subject 1&gt; 的侧脸、衣料与柱身，并在廊柱与栏杆后方投下清晰的长影；空气里有薄薄的浮尘与竹叶的浮影。画面中自始至终只有 &lt;Subject 1&gt; 这一位人物。<b class='key'>景别</b>为中景、<b class='key'>取景</b> &lt;Subject 1&gt; 腰部以上；位于近景的是那一根朱红木柱的柱身，它挡在<b class='key'>机位</b>与 &lt;Subject 1&gt; 之间；<b class='key'>机位</b>以<b class='key'>慢速</b>向左<b class='key'>横移</b>，末帧 &lt;Subject 1&gt; 位于画面右侧；<b class='key'>机位</b>沿横向侧移，镜头朝向全程锁定在同一方向。随着<b class='key'>机位</b>持续向左<b class='key'>横移</b>，近景那根柱身自画面左缘缓缓移出，远景的柱列、栏杆与庭院景物陆续被它遮住又重新露出，近景与远景之间被拉开明显的前后错位；&lt;Subject 1&gt; 站在走廊中，单手微微抬起正在安静的思考，发丝与衣摆随微风轻摆。
+
+overall_soundscape:
+全片是纯环境声段落，以安静的午后庭院底噪贯穿：风穿过廊道、竹叶相互摩擦的沙沙声、远处池水极轻的水面声。
+
+non_diegetic_music:
+N/A
+</div>
+</div></td></tr>
+</table>
+<h2 id='cat2'>光学变化<span class='en'>Optical</span></h2>
+<div class='sub' style='margin-bottom:12px'>机位固定不动，画面变化只来自镜头光学：变焦推拉、焦点转移。　<b>3</b> 镜</div>
+<table><tr><th style='width:262px'>运镜名称</th><th style='width:122px'>运镜类型</th><th style='width:430px'>镜头提示词</th><th style='width:376px'>LoRA 类型</th><th>最佳实践成片</th></tr>
+<tr class='main' id='row-A3' onclick="tog('A3')">
+<td><span class='name'><span class='sid'>A3</span>变焦推<span class='en'>Zoom In</span></span></td>
+<td>光学变化</td>
+<td><div class='vars'>景别中景（腰部以上）；镜头以慢速变焦推近至特写；机位本身不移动</div></td>
+<td><span class='badge c-base'>① 原生</span><div class='spec'>不挂任何运镜 LoRA</div></td>
+<td><span class='path'>videos/A3_base_v4.mp4</span><div class='spec'>480P · 864×480 · 10s / 243 帧</div><video src='videos/A3_base_v4.mp4' controls preload='metadata'></video></td>
+</tr>
+<tr class='exp' id='exp-A3'><td colspan='5'><div class='inner'>
+<div class='subttl'>本镜完整提示词（镜头层关键词已高亮）</div>
+<div class='pblock'>subject_definitions:
+&lt;Subject 1&gt; 是鹄仙，一位年轻男性数字人；他的面部特征、发型与整套服装身份来自 &lt;Picture 1&gt;。
+&lt;Picture 1&gt; 是鹄仙的四视图身份卡，提供其面部、体型、发型与整套服装身份。
+&lt;Subject 2&gt; 是主体所处的环境——一座中国古典庭院外廊与克制赛博朋克科技相融的白天实景；其空间形制、材质与光位氛围参照 &lt;Picture 2&gt;。
+
+summary:
+[reference generation] 单镜 10 秒，一镜到底。<b class='key'>景别</b>为中景，<b class='key'>取景</b> &lt;Subject 1&gt; 腰部以上；镜头以<b class='key'>慢速</b>向 &lt;Subject 1&gt; <b class='key'>变焦</b><b class='key'>推近</b>，画面中所有物体等比放大，纵深关系保持原有比例，末帧为特写；<b class='key'>机位</b>位置全程固定在同一点，画面变化全部来自镜头<b class='key'>变焦</b>。&lt;Subject 1&gt; 站在走廊中，单手微微抬起正在安静的思考，发丝与衣摆随微风轻摆。参考：&lt;Picture 1&gt; 身份与服装，&lt;Picture 2&gt; 场景。
+
+retention_analysis:
+&lt;Subject 1&gt;（出现于 [Shot 1]）：fully_preserved - 面部、身份、发型与整套服装来自 &lt;Picture 1&gt;，全程完整保留。
+&lt;Subject 2&gt;（环境，出现于 [Shot 1] 全片）：weak_reference - 只保留外廊这一类空间的形制、材质与光位氛围；&lt;Picture 2&gt; 仅作环境形制与光位氛围的参照；<b class='key'>构图</b>与<b class='key'>机位</b>一律以本提示词的镜头描述为准。
+
+detailed_description:
+成片为单条连续长镜，一镜到底。&lt;Subject 1&gt; 站在走廊中，单手微微抬起正在安静的思考，发丝与衣摆随微风轻摆。[Shot 1] At 00:00.000 <b class='key'>景别</b>为中景，<b class='key'>取景</b> &lt;Subject 1&gt; 腰部以上；At 00:09.500 末帧为特写；<b class='key'>机位</b>位置自始至终固定在同一点，画面变化全部来自镜头<b class='key'>变焦</b>。
+
+overall_soundscape:
+全片是纯环境声段落，以安静的午后庭院底噪贯穿：风穿过廊道、竹叶相互摩擦的沙沙声、远处池水极轻的水面声；随视角收窄，环境声的声像由宽变窄，衣料摩擦与轻微呼吸逐渐清晰。
+
+non_diegetic_music:
+N/A</div>
+</div></td></tr>
+<tr class='main' id='row-A4' onclick="tog('A4')">
+<td><span class='name'><span class='sid'>A4</span>变焦拉<span class='en'>Zoom Out</span></span></td>
+<td>光学变化</td>
+<td><div class='vars'>景别中景（腰部以上）；镜头以慢速变焦拉远至全身景；机位本身不移动</div></td>
+<td><span class='badge c-base'>① 原生</span><div class='spec'>不挂任何运镜 LoRA</div></td>
+<td><span class='path'>videos/A4_base_v4.mp4</span><div class='spec'>480P · 864×480 · 10s / 243 帧</div><video src='videos/A4_base_v4.mp4' controls preload='metadata'></video></td>
+</tr>
+<tr class='exp' id='exp-A4'><td colspan='5'><div class='inner'>
+<div class='subttl'>本镜完整提示词（镜头层关键词已高亮）</div>
+<div class='pblock'>subject_definitions:
+&lt;Subject 1&gt; 是鹄仙，一位年轻男性数字人；他的面部特征、发型与整套服装身份来自 &lt;Picture 1&gt;。
+&lt;Picture 1&gt; 是鹄仙的四视图身份卡，提供其面部、体型、发型与整套服装身份。
+&lt;Subject 2&gt; 是主体所处的环境——一座中国古典庭院外廊与克制赛博朋克科技相融的白天实景；其空间形制、材质与光位氛围参照 &lt;Picture 2&gt;。
+
+summary:
+[reference generation] 单镜 10 秒，一镜到底。<b class='key'>景别</b>为中景，<b class='key'>取景</b> &lt;Subject 1&gt; 腰部以上；镜头以<b class='key'>慢速</b>向 &lt;Subject 1&gt; <b class='key'>变焦</b><b class='key'>拉远</b>，视角变广，纵深关系保持原有比例，末帧为全身景；<b class='key'>机位</b>位置全程固定在同一点，画面变化全部来自镜头<b class='key'>变焦</b>。&lt;Subject 1&gt; 站在走廊中，单手微微抬起正在安静的思考，发丝与衣摆随微风轻摆。参考：&lt;Picture 1&gt; 身份与服装，&lt;Picture 2&gt; 场景。
+
+retention_analysis:
+&lt;Subject 1&gt;（出现于 [Shot 1]）：fully_preserved - 面部、身份、发型与整套服装来自 &lt;Picture 1&gt;，全程完整保留。
+&lt;Subject 2&gt;（环境，出现于 [Shot 1] 全片）：weak_reference - 只保留外廊这一类空间的形制、材质与光位氛围；&lt;Picture 2&gt; 仅作环境形制与光位氛围的参照；<b class='key'>构图</b>与<b class='key'>机位</b>一律以本提示词的镜头描述为准。
+
+detailed_description:
+成片为单条连续长镜，一镜到底。&lt;Subject 1&gt; 站在走廊中，单手微微抬起正在安静的思考，发丝与衣摆随微风轻摆。[Shot 1] At 00:00.000 <b class='key'>景别</b>为中景，<b class='key'>取景</b> &lt;Subject 1&gt; 腰部以上；At 00:09.500 末帧为全身景；<b class='key'>机位</b>位置自始至终固定在同一点，画面变化全部来自镜头<b class='key'>变焦</b>。
+
+overall_soundscape:
+全片是纯环境声段落，以安静的午后庭院底噪贯穿：风穿过廊道、竹叶相互摩擦的沙沙声、远处池水极轻的水面声；随视角变广，环境声的声像由窄变宽、庭院一侧的水声与竹叶声逐步加入，衣料摩擦与轻微呼吸始终可闻。
+
+non_diegetic_music:
+N/A</div>
+</div></td></tr>
+<tr class='main' id='row-D5' onclick="tog('D5')">
+<td><span class='name'><span class='sid'>D5</span>移焦<span class='en'>Rack Focus</span></span></td>
+<td>光学变化</td>
+<td><div class='vars'>焦点由前景移至背景，前景变虚、背景变实；取景不变</div></td>
+<td><span class='badge c-base'>① 原生</span><div class='spec'>不挂任何运镜 LoRA</div></td>
+<td><span class='path'>videos/D5.mp4</span><div class='spec'>1080P · 1664×1248 · 10s / 243 帧</div><video src='videos/D5.mp4' controls preload='metadata'></video></td>
+</tr>
+<tr class='exp' id='exp-D5'><td colspan='5'><div class='inner'>
+<div class='subttl'>本镜完整提示词（镜头层关键词已高亮）</div>
+<div class='pblock'>subject_definitions:
+&lt;Subject 1&gt; 是鹄仙，一位年轻男性数字人；他的面部特征、发型与整套服装身份来自 &lt;Picture 1&gt;。
+&lt;Picture 1&gt; 是鹄仙的四视图身份卡，提供其面部、体型、发型与整套服装身份。
+&lt;Subject 2&gt; 是主体所处的环境——一座中国古典庭院外廊与克制赛博朋克科技相融的白天实景；其空间形制、材质与光位氛围参照 &lt;Picture 2&gt;。
+
+summary:
+[reference generation] 一条连续长镜：&lt;Subject 1&gt; 沿廊道向前走到长廊中段站定，单手微微抬起正在安静的思考；长廊向前延伸、尽头是一座月洞门，<b class='key'>焦点</b>随后从<b class='key'>前景</b>的他移向尽头的月洞门。
+
+retention_analysis:
+&lt;Subject 1&gt;（出现于 [Shot 1]）：fully_preserved - 面部、身份、发型与整套服装来自 &lt;Picture 1&gt;，全程完整保留。
+&lt;Subject 2&gt;（环境，出现于 [Shot 1] 全片）：weak_reference - 只保留外廊这一类空间的形制、材质与光位氛围；&lt;Picture 2&gt; 仅作环境形制与光位氛围的参照；<b class='key'>构图</b>与<b class='key'>机位</b>一律以本提示词的镜头描述为准。
+
+detailed_description:
+成片为单条连续长镜，一镜到底。
+[Shot 1] &lt;Subject 1&gt; 沿廊道向前走到长廊中段站定，单手微微抬起正在安静的思考；长廊向前延伸、尽头是一座月洞门；这里是那座中国古典庭院外廊与克制赛博朋克科技相融的白天实景。 <b class='key'>景别</b>为中景、<b class='key'>取景</b> &lt;Subject 1&gt; 腰部以上；<b class='key'>焦点</b>随后从<b class='key'>前景</b>的 &lt;Subject 1&gt; 移向背景的月洞门，&lt;Subject 1&gt; 逐渐变虚、月洞门逐渐变实并清晰锐利；<b class='key'>取景</b>全程<b class='key'>恒定</b>。 月洞门最终完全清晰，&lt;Subject 1&gt; 在<b class='key'>前景</b>保持这一站姿与朝向、身影柔和；发丝与衣摆随微风轻摆。
+
+overall_soundscape:
+全片是纯环境声段落，以安静的午后庭院底噪贯穿：风穿过廊道、竹叶相互摩擦的沙沙声、远处池水极轻的水面声。
+
+non_diegetic_music:
+N/A
+</div>
+</div></td></tr>
+</table>
+<h2 id='cat3'>视角设定<span class='en'>Angle / POV</span></h2>
+<div class='sub' style='margin-bottom:12px'>决定性变量是机位的高度与角度：倾角、顶拍、俯视、平视起摇、主观视点。　<b>4</b> 镜</div>
+<table><tr><th style='width:262px'>运镜名称</th><th style='width:122px'>运镜类型</th><th style='width:430px'>镜头提示词</th><th style='width:376px'>LoRA 类型</th><th>最佳实践成片</th></tr>
+<tr class='main' id='row-D4' onclick="tog('D4')">
+<td><span class='name'><span class='sid'>D4</span>荷兰角<span class='en'>Dutch Angle</span></span></td>
+<td>视角设定</td>
+<td><div class='vars'>地平线向右倾斜的荷兰角，贯穿全片</div></td>
+<td><span class='badge c-pro'>③ 专用 LoRA</span><div class='loraname'>H3_Dutch_Angle_Slider_v1.safetensors</div><div class='spec'>强度 2.0</div></td>
+<td><span class='path'>videos/D4.mp4</span><div class='spec'>1080P · 1664×1248 · 10s / 243 帧</div><video src='videos/D4.mp4' controls preload='metadata'></video></td>
+</tr>
+<tr class='exp' id='exp-D4'><td colspan='5'><div class='inner'>
+<div class='subttl'>本镜完整提示词（镜头层关键词已高亮）</div>
+<div class='pblock'>subject_definitions:
+&lt;Subject 1&gt; 是鹄仙，一位年轻男性数字人；他的面部特征、发型与整套服装身份来自 &lt;Picture 1&gt;。
+&lt;Picture 1&gt; 是鹄仙的四视图身份卡，提供其面部、体型、发型与整套服装身份。
+&lt;Subject 2&gt; 是主体所处的环境——一座中国古典庭院外廊与克制赛博朋克科技相融的白天实景；其空间形制、材质与光位氛围参照 &lt;Picture 2&gt;。
+
+summary:
+[reference generation] 一条连续长镜：&lt;Subject 1&gt; 站在走廊中，单手微微抬起正在安静的思考，发丝与衣摆随微风轻摆。
+
+retention_analysis:
+&lt;Subject 1&gt;（出现于 [Shot 1]）：fully_preserved - 面部、身份、发型与整套服装来自 &lt;Picture 1&gt;，全程完整保留。
+&lt;Subject 2&gt;（环境，出现于 [Shot 1] 全片）：weak_reference - 只保留外廊这一类空间的形制、材质与光位氛围；&lt;Picture 2&gt; 仅作环境形制与光位氛围的参照；<b class='key'>构图</b>与<b class='key'>机位</b>一律以本提示词的镜头描述为准。
+
+detailed_description:
+成片为单条连续长镜，一镜到底。
+[Shot 1] &lt;Subject 1&gt; 站在走廊中，单手微微抬起正在安静的思考；这里是那座中国古典庭院外廊与克制赛博朋克科技相融的白天实景。 <b class='key'>景别</b>为中景、<b class='key'>取景</b> &lt;Subject 1&gt; 腰部以上；地平线向右<b class='key'>倾斜</b>，形成荷兰角，这一<b class='key'>倾斜</b>贯穿全片。发丝与衣摆随微风轻摆。
+
+overall_soundscape:
+全片是纯环境声段落，以安静的午后庭院底噪贯穿：风穿过廊道、竹叶相互摩擦的沙沙声、远处池水极轻的水面声。
+
+non_diegetic_music:
+N/A
+</div>
+</div></td></tr>
+<tr class='main' id='row-E2' onclick="tog('E2')">
+<td><span class='name'><span class='sid'>E2</span>顶拍<span class='en'>Top-down / Overhead</span></span></td>
+<td>视角设定</td>
+<td><div class='vars'>镜头在露天庭院里自主体正上方垂直向下俯拍，机位以慢速垂直上升：主体的俯视轮廓随高度连续变小</div></td>
+<td><span class='badge c-base'>① 原生</span><div class='spec'>不挂任何运镜 LoRA</div></td>
+<td><span class='path'>videos/E2.mp4</span><div class='spec'>1080P · 1664×1248 · 10s / 243 帧</div><video src='videos/E2.mp4' controls preload='metadata'></video></td>
+</tr>
+<tr class='exp' id='exp-E2'><td colspan='5'><div class='inner'>
+<div class='subttl'>本镜完整提示词（镜头层关键词已高亮）</div>
+<div class='pblock'>subject_definitions:
+&lt;Subject 1&gt; 是鹄仙，一位年轻男性数字人；他的面部特征、发型与整套服装身份来自 &lt;Picture 1&gt;。
+&lt;Picture 1&gt; 是鹄仙的四视图身份卡，提供其面部、体型、发型与整套服装身份。
+&lt;Subject 2&gt; 是主体所处的环境——一座中国古典庭院外廊与克制赛博朋克科技相融的白天实景；其空间形制、材质与光位氛围参照 &lt;Picture 2&gt;。
+
+summary:
+[reference generation] 一条连续长镜：&lt;Subject 1&gt; 站在庭院里那段露天的青石铺地上（上方是开阔的天空），单手微微抬起正在安静的思考；镜头自他的正上方<b class='key'>垂直</b>向下<b class='key'>俯拍</b>，<b class='key'>机位</b>以<b class='key'>慢速</b><b class='key'>垂直</b>上升，画面里他的<b class='key'>俯视</b>轮廓随<b class='key'>高度</b>连续变小。
+
+retention_analysis:
+&lt;Subject 1&gt;（出现于 [Shot 1]）：fully_preserved - 面部、身份、发型与整套服装来自 &lt;Picture 1&gt;，全程完整保留。
+&lt;Subject 2&gt;（环境，出现于 [Shot 1] 全片）：weak_reference - 只保留外廊这一类空间的形制、材质与光位氛围；&lt;Picture 2&gt; 仅作环境形制与光位氛围的参照；<b class='key'>构图</b>与<b class='key'>机位</b>一律以本提示词的镜头描述为准。
+
+detailed_description:
+成片为单条连续长镜，一镜到底。
+[Shot 1] &lt;Subject 1&gt; 已走出外廊，站在庭院里那段露天的青石铺地上，单手微微抬起正在安静的思考。这里是那座中国古典庭院外廊与克制赛博朋克科技相融的白天实景——庭院敞开着，脚下是开阔的青石铺地，旁边是倒影池与青灰石雕栏杆，头顶是开阔的天空。 <b class='key'>景别</b>为全身景，<b class='key'>取景</b> &lt;Subject 1&gt; 从头顶到脚底；镜头光轴<b class='key'>垂直</b>向下<b class='key'>俯拍</b> &lt;Subject 1&gt;（<b class='key'>顶拍</b>）；<b class='key'>机位</b>以<b class='key'>慢速</b><b class='key'>垂直</b>上升；镜头保持<b class='key'>水平</b>。 发丝与衣摆随微风轻摆。
+
+overall_soundscape:
+全片是纯环境声段落，以安静的午后庭院底噪贯穿：风穿过廊道、竹叶相互摩擦的沙沙声、远处池水极轻的水面声。
+
+non_diegetic_music:
+N/A
+</div>
+</div></td></tr>
+<tr class='main' id='row-E4' onclick="tog('E4')">
+<td><span class='name'><span class='sid'>E4</span>上摇（平视起手）<span class='en'>Tilt Up from Eye Level</span></span></td>
+<td>视角设定</td>
+<td><div class='vars'>机位与主体视线等高、镜头水平起手（平视），随后以慢速向上仰摇约 35°：主体在画面中下移，上方让出梁枋、飞檐与天空</div></td>
+<td><span class='badge c-base'>① 原生</span><div class='spec'>不挂任何运镜 LoRA</div></td>
+<td><span class='path'>videos/E4.mp4</span><div class='spec'>1080P · 1664×1248 · 10s / 243 帧</div><video src='videos/E4.mp4' controls preload='metadata'></video></td>
+</tr>
+<tr class='exp' id='exp-E4'><td colspan='5'><div class='inner'>
+<div class='subttl'>本镜完整提示词（镜头层关键词已高亮）</div>
+<div class='pblock'>subject_definitions:
+&lt;Subject 1&gt; 是鹄仙，一位年轻男性数字人；他的面部特征、发型与整套服装身份来自 &lt;Picture 1&gt;。
+&lt;Picture 1&gt; 是鹄仙的四视图身份卡，提供其面部、体型、发型与整套服装身份。
+&lt;Subject 2&gt; 是主体所处的环境——一座中国古典庭院外廊与克制赛博朋克科技相融的白天实景；其空间形制、材质与光位氛围参照 &lt;Picture 2&gt;。
+
+summary:
+[reference generation] 一条连续长镜：&lt;Subject 1&gt; 站在走廊中，单手微微抬起正在安静的思考；镜头与他视线等高、<b class='key'>水平</b>起手，随后以<b class='key'>慢速</b>向上仰<b class='key'>摇</b>约 35°，他在画面中向下移动、上方让出梁枋与飞檐。
+
+retention_analysis:
+&lt;Subject 1&gt;（出现于 [Shot 1]）：fully_preserved - 面部、身份、发型与整套服装来自 &lt;Picture 1&gt;，全程完整保留。
+&lt;Subject 2&gt;（环境，出现于 [Shot 1] 全片）：weak_reference - 只保留外廊这一类空间的形制、材质与光位氛围；&lt;Picture 2&gt; 仅作环境形制与光位氛围的参照；<b class='key'>构图</b>与<b class='key'>机位</b>一律以本提示词的镜头描述为准。
+
+detailed_description:
+成片为单条连续长镜，一镜到底。
+[Shot 1] &lt;Subject 1&gt; 站在走廊中，单手微微抬起正在安静的思考。这里是那座中国古典庭院外廊与克制赛博朋克科技相融的白天实景。 <b class='key'>景别</b>为中景、<b class='key'>取景</b> &lt;Subject 1&gt; 腰部以上；<b class='key'>机位</b>在 &lt;Subject 1&gt; 的视线<b class='key'>高度</b>、镜头<b class='key'>水平</b>起手（平视）；随后<b class='key'>机位</b>以<b class='key'>慢速</b>向上仰<b class='key'>摇</b>，仰<b class='key'>摇</b>约 35 度；<b class='key'>机位</b>位置全程固定在同一点。 发丝与衣摆随微风轻摆。
+
+overall_soundscape:
+全片是纯环境声段落，以安静的午后庭院底噪贯穿：风穿过廊道、竹叶相互摩擦的沙沙声、远处池水极轻的水面声。
+
+non_diegetic_music:
+N/A
+</div>
+</div></td></tr>
+<tr class='main' id='row-E6' onclick="tog('E6')">
+<td><span class='name'><span class='sid'>E6</span>高角度俯视<span class='en'>High Angle</span></span></td>
+<td>视角设定</td>
+<td><div class='vars'>在露天庭院里，机位高于主体、镜头以斜角向下俯视，再以慢速向下俯摇约 20°</div></td>
+<td><span class='badge c-base'>① 原生</span><div class='spec'>不挂任何运镜 LoRA</div></td>
+<td><span class='path'>videos/E6.mp4</span><div class='spec'>1080P · 1664×1248 · 10s / 243 帧</div><video src='videos/E6.mp4' controls preload='metadata'></video></td>
+</tr>
+<tr class='exp' id='exp-E6'><td colspan='5'><div class='inner'>
+<div class='subttl'>本镜完整提示词（镜头层关键词已高亮）</div>
+<div class='pblock'>subject_definitions:
+&lt;Subject 1&gt; 是鹄仙，一位年轻男性数字人；他的面部特征、发型与整套服装身份来自 &lt;Picture 1&gt;。
+&lt;Picture 1&gt; 是鹄仙的四视图身份卡，提供其面部、体型、发型与整套服装身份。
+&lt;Subject 2&gt; 是主体所处的环境——一座中国古典庭院外廊与克制赛博朋克科技相融的白天实景；其空间形制、材质与光位氛围参照 &lt;Picture 2&gt;。
+
+summary:
+[reference generation] 一条连续长镜：&lt;Subject 1&gt; 站在庭院里那段露天的青石铺地上（上方是开阔的天空），单手微微抬起正在安静的思考；镜头自高处向下以斜角<b class='key'>俯视</b>他，随后以<b class='key'>慢速</b>继续向下俯<b class='key'>摇</b>约 20°，他在画面中向上移动、下方露出更多青石铺地。
+
+retention_analysis:
+&lt;Subject 1&gt;（出现于 [Shot 1]）：fully_preserved - 面部、身份、发型与整套服装来自 &lt;Picture 1&gt;，全程完整保留。
+&lt;Subject 2&gt;（环境，出现于 [Shot 1] 全片）：weak_reference - 只保留外廊这一类空间的形制、材质与光位氛围；&lt;Picture 2&gt; 仅作环境形制与光位氛围的参照；<b class='key'>构图</b>与<b class='key'>机位</b>一律以本提示词的镜头描述为准。
+
+detailed_description:
+成片为单条连续长镜，一镜到底。
+[Shot 1] &lt;Subject 1&gt; 已走出外廊，站在庭院里那段露天的青石铺地上，单手微微抬起正在安静的思考。这里是那座中国古典庭院外廊与克制赛博朋克科技相融的白天实景——庭院敞开着，脚下是开阔的青石铺地，旁边是倒影池与青灰石雕栏杆，头顶是开阔的天空。 <b class='key'>景别</b>为中景、<b class='key'>取景</b> &lt;Subject 1&gt; 腰部以上；<b class='key'>机位</b>自较高的<b class='key'>角度</b>向下<b class='key'>俯视</b> &lt;Subject 1&gt;，是一个斜角视角；<b class='key'>机位</b>以<b class='key'>慢速</b>向下俯<b class='key'>摇</b>，俯<b class='key'>摇</b>约 20 度。 发丝与衣摆随微风轻摆。
+
+overall_soundscape:
+全片是纯环境声段落，以安静的午后庭院底噪贯穿：风穿过廊道、竹叶相互摩擦的沙沙声、远处池水极轻的水面声。
+
+non_diegetic_music:
+N/A
+</div>
+</div></td></tr>
+</table>
+<h2 id='cat4'>复合<span class='en'>Compound</span></h2>
+<div class='sub' style='margin-bottom:12px'>同一镜内两轴以上同时运动：环绕+升降、推进+变焦、横移+移焦、过肩+推近。　<b>6</b> 镜</div>
+<table><tr><th style='width:262px'>运镜名称</th><th style='width:122px'>运镜类型</th><th style='width:430px'>镜头提示词</th><th style='width:376px'>LoRA 类型</th><th>最佳实践成片</th></tr>
+<tr class='main' id='row-C4' onclick="tog('C4')">
+<td><span class='name'><span class='sid'>C4</span>螺旋环绕<span class='en'>Spiral / Corkscrew</span></span></td>
+<td>复合</td>
+<td><div class='vars'>景别中景（腰部以上）；机位以快速绕主体转满一整圈，同时以慢速垂直升高</div></td>
+<td><span class='badge c-base'>① 原生</span><div class='spec'>不挂任何运镜 LoRA</div></td>
+<td><span class='path'>videos/C4_base_v4.mp4</span><div class='spec'>480P · 864×480 · 10s / 243 帧</div><video src='videos/C4_base_v4.mp4' controls preload='metadata'></video></td>
+</tr>
+<tr class='exp' id='exp-C4'><td colspan='5'><div class='inner'>
+<div class='subttl'>本镜完整提示词（镜头层关键词已高亮）</div>
+<div class='pblock'>subject_definitions:
+&lt;Subject 1&gt; 是鹄仙，一位年轻男性数字人；他的面部特征、发型与整套服装身份来自 &lt;Picture 1&gt;。
+&lt;Picture 1&gt; 是鹄仙的四视图身份卡，提供其面部、体型、发型与整套服装身份。
+&lt;Subject 2&gt; 是主体所处的环境——一座中国古典庭院外廊与克制赛博朋克科技相融的白天实景；其空间形制、材质与光位氛围参照 &lt;Picture 2&gt;。
+
+summary:
+[reference generation] 一条连续长镜：&lt;Subject 1&gt; 站在走廊中，单手微微抬起正在安静的思考，发丝与衣摆随微风轻摆。
+
+retention_analysis:
+&lt;Subject 1&gt;（出现于 [Shot 1]）：fully_preserved - 面部、身份、发型与整套服装来自 &lt;Picture 1&gt;，全程完整保留。
+&lt;Subject 2&gt;（环境，出现于 [Shot 1] 全片）：weak_reference - 只保留外廊这一类空间的形制、材质与光位氛围；&lt;Picture 2&gt; 不约束<b class='key'>构图</b>与<b class='key'>机位</b>，镜头不因它而调整<b class='key'>取景</b>。
+
+detailed_description:
+成片为单条连续长镜，一镜到底、中途不切换。
+[Shot 1] &lt;Subject 1&gt; 站在走廊中，单手微微抬起正在安静的思考；这里是那座中国古典庭院外廊与克制赛博朋克科技相融的白天实景。 <b class='key'>景别</b>为中景、<b class='key'>取景</b> &lt;Subject 1&gt; 腰部以上；<b class='key'>机位</b>以<b class='key'>快速</b>沿<b class='key'>弧线</b>绕 &lt;Subject 1&gt; <b class='key'>转满</b><b class='key'>一整圈</b>，末帧回到正面；&lt;Subject 1&gt; 保持这一站姿与朝向、留在原地；同时<b class='key'>机位</b>以<b class='key'>慢速</b><b class='key'>垂直</b>升高。发丝与衣摆随微风轻摆。
+
+overall_soundscape:
+全片是纯环境声段落，以安静的午后庭院底噪贯穿：风穿过廊道、竹叶相互摩擦的沙沙声、远处池水极轻的水面声；随着机位升高与方位改变，风声比重上升、环境声的左右方位连续变化。
+
+non_diegetic_music:
+N/A</div>
+</div></td></tr>
+<tr class='main' id='row-C6' onclick="tog('C6')">
+<td><span class='name'><span class='sid'>C6</span>子弹时间·中段 3–6s<span class='en'>Bullet Time (mid 3-6s of 10s)</span></span></td>
+<td>复合</td>
+<td><div class='vars'>10 秒；前 3 秒镜头静止 → 3–6 秒进入子弹时间（时间凝滞中高速环绕一整圈）→ 6 秒后时间恢复、镜头再次静止</div></td>
+<td><span class='badge c-base'>① 原生</span><div class='spec'>不挂任何运镜 LoRA</div></td>
+<td><span class='path'>videos/C6_base_v4.mp4</span><div class='spec'>480P · 864×480 · 10s / 243 帧</div><video src='videos/C6_base_v4.mp4' controls preload='metadata'></video></td>
+</tr>
+<tr class='exp' id='exp-C6'><td colspan='5'><div class='inner'>
+<div class='subttl'>本镜完整提示词（镜头层关键词已高亮）</div>
+<div class='pblock'>subject_definitions:
+&lt;Subject 1&gt; 是鹄仙，一位年轻男性数字人；他的面部特征、发型与整套服装身份来自 &lt;Picture 1&gt;。
+&lt;Picture 1&gt; 是鹄仙的四视图身份卡，提供其面部、体型、发型与整套服装身份。
+&lt;Subject 2&gt; 是主体所处的环境——一座中国古典庭院外廊与克制赛博朋克科技相融的白天实景；其空间形制、材质与光位氛围参照 &lt;Picture 2&gt;。
+
+summary:
+[reference generation] 一条 10 秒连续长镜：&lt;Subject 1&gt; 站在走廊中，单手微微抬起正在安静的思考，发丝与衣摆随微风轻摆。约在第 3 秒处时间骤然凝滞——被吹起的发丝、衣摆与悬浮的尘埃全部定格在这一瞬的形态上；镜头在这段凝滞中高速绕行<b class='key'>一整圈</b>，约在第 6 秒处时间恢复流逝，发丝与衣摆重新随微风飘动。
+
+retention_analysis:
+&lt;Subject 1&gt;（出现于 [Shot 1]）：fully_preserved - 面部、身份、发型与整套服装来自 &lt;Picture 1&gt;，<b class='key'>环绕</b>全程完整保留；其姿态与发丝的形态在整个过程中保持冻结、分毫不变。
+&lt;Subject 2&gt;（环境，出现于 [Shot 1] 全片）：weak_reference - 只保留外廊这一类空间的形制、材质与光位氛围；&lt;Picture 2&gt; 不约束<b class='key'>构图</b>与<b class='key'>机位</b>。
+
+detailed_description:
+成片为单条连续长镜，一镜到底、中途不切换。
+[Shot 1] &lt;Subject 1&gt; 站在走廊中，单手微微抬起正在安静的思考；这里是那座中国古典庭院外廊与克制赛博朋克科技相融的白天实景。 <b class='key'>景别</b>为中景、<b class='key'>取景</b> &lt;Subject 1&gt; 腰部以上；前 3 秒<b class='key'>机位</b>保持静止；约在第 3 秒处，<b class='key'>机位</b>以<b class='key'>快速</b>沿<b class='key'>弧线</b>绕 &lt;Subject 1&gt; <b class='key'>转满</b><b class='key'>一整圈</b>、末帧回到正面，&lt;Subject 1&gt; 保持这一站姿与朝向、留在原地；约在第 6 秒处，<b class='key'>机位</b>保持静止。起手时发丝与衣摆随微风轻摆；约在第 3 秒处时间骤然凝滞，被吹起的发丝、衣摆与悬浮的尘埃全部定格在这一瞬的形态上；约在第 6 秒处时间恢复流逝，发丝与衣摆重新随微风飘动，随后维持这一状态直到结束。
+
+overall_soundscape:
+全片是纯环境声段落，以近乎凝固的安静庭院底噪贯穿：风声与远处池水声被压得很低、保持恒定，环境声的空间感随环绕方位连续变化。
+
+non_diegetic_music:
+N/A</div>
+</div></td></tr>
+<tr class='main' id='row-D1' onclick="tog('D1')">
+<td><span class='name'><span class='sid'>D1</span>希区柯克变焦<span class='en'>Dolly Zoom / Vertigo</span></span></td>
+<td>复合</td>
+<td><div class='vars'>dolly zoom（希区柯克变焦）：他抬头看向镜头的同时，机位推进 + 镜头变焦反向补偿——主体大小不变、背景透视剧烈变化</div></td>
+<td><span class='badge c-pro'>③ 专用 LoRA</span><div class='loraname'>dolly_zoom_minimaxh3_v1.safetensors</div><div class='spec'>强度 1.0</div><span class='trig'>触发词：dolly_zm</span></td>
+<td><span class='path'>videos/D1.mp4</span><div class='spec'>1080P · 1664×1248 · 10s / 243 帧</div><video src='videos/D1.mp4' controls preload='metadata'></video></td>
+</tr>
+<tr class='exp' id='exp-D1'><td colspan='5'><div class='inner'>
+<div class='subttl'>本镜完整提示词（镜头层关键词已高亮）</div>
+<div class='pblock'>dolly_zm
+subject_definitions:
+&lt;Subject 1&gt; 是鹄仙，一位年轻男性数字人；他的面部特征、发型与整套服装身份来自 &lt;Picture 1&gt;。
+&lt;Picture 1&gt; 是鹄仙的四视图身份卡，提供其面部、体型、发型与整套服装身份。
+&lt;Subject 2&gt; 是主体所处的环境——一座中国古典庭院外廊与克制赛博朋克科技相融的白天实景；其空间形制、材质与光位氛围参照 &lt;Picture 2&gt;。
+
+summary:
+[reference generation] 一条连续长镜：&lt;Subject 1&gt; 站在长廊中抬起一只手正在思考问题；他突然抬头看向镜头，同时镜头进行 dolly zoom 推进<b class='key'>变焦</b>。
+
+retention_analysis:
+&lt;Subject 1&gt;（出现于 [Shot 1]）：fully_preserved - 面部、身份、发型与整套服装来自 &lt;Picture 1&gt;，全程完整保留。
+&lt;Subject 2&gt;（环境，出现于 [Shot 1] 全片）：weak_reference - 只保留外廊这一类空间的形制、材质与光位氛围；&lt;Picture 2&gt; 仅作环境形制与光位氛围的参照；<b class='key'>构图</b>与<b class='key'>机位</b>一律以本提示词的镜头描述为准。
+
+detailed_description:
+一镜到底&lt;Subject 1&gt; 站在长廊中抬起一只手正在思考问题。
+[Shot 1] <b class='key'>景别</b>为中景、<b class='key'>取景</b> &lt;Subject 1&gt; 腰部以上。&lt;Subject 1&gt; 突然抬头看向镜头，同时镜头进行dolly zoom推进<b class='key'>变焦</b>。
+
+overall_soundscape:
+全片是纯环境声段落，以安静的午后庭院底噪贯穿：风穿过廊道、竹叶相互摩擦的沙沙声、远处池水极轻的水面声。
+
+non_diegetic_music:
+N/A
+</div>
+</div></td></tr>
+<tr class='main' id='row-D2' onclick="tog('D2')">
+<td><span class='name'><span class='sid'>D2</span>急推变焦<span class='en'>Crash Zoom</span></span></td>
+<td>复合</td>
+<td><div class='vars'>瞬间大幅快速猛推（急推变焦）；机位本身不移动</div></td>
+<td><span class='badge c-pro'>③ 专用 LoRA</span><div class='loraname'>Crash_Zoom_MinimaxH3_v1.safetensors</div><div class='spec'>强度 1.0</div></td>
+<td><span class='path'>videos/D2.mp4</span><div class='spec'>1080P · 1664×1248 · 10s / 243 帧</div><video src='videos/D2.mp4' controls preload='metadata'></video></td>
+</tr>
+<tr class='exp' id='exp-D2'><td colspan='5'><div class='inner'>
+<div class='subttl'>本镜完整提示词（镜头层关键词已高亮）</div>
+<div class='pblock'>subject_definitions:
+&lt;Subject 1&gt; 是鹄仙，一位年轻男性数字人；他的面部特征、发型与整套服装身份来自 &lt;Picture 1&gt;。
+&lt;Picture 1&gt; 是鹄仙的四视图身份卡，提供其面部、体型、发型与整套服装身份。
+&lt;Subject 2&gt; 是主体所处的环境——一座中国古典庭院外廊与克制赛博朋克科技相融的白天实景；其空间形制、材质与光位氛围参照 &lt;Picture 2&gt;。
+
+summary:
+[reference generation] 一条连续长镜：&lt;Subject 1&gt; 站在走廊中，单手微微抬起正在安静的思考，发丝与衣摆随微风轻摆。
+
+retention_analysis:
+&lt;Subject 1&gt;（出现于 [Shot 1]）：fully_preserved - 面部、身份、发型与整套服装来自 &lt;Picture 1&gt;，全程完整保留。
+&lt;Subject 2&gt;（环境，出现于 [Shot 1] 全片）：weak_reference - 只保留外廊这一类空间的形制、材质与光位氛围；&lt;Picture 2&gt; 仅作环境形制与光位氛围的参照；<b class='key'>构图</b>与<b class='key'>机位</b>一律以本提示词的镜头描述为准。
+
+detailed_description:
+成片为单条连续长镜，一镜到底。
+[Shot 1] &lt;Subject 1&gt; 站在走廊中，单手微微抬起正在安静的思考；这里是那座中国古典庭院外廊与克制赛博朋克科技相融的白天实景。 <b class='key'>景别</b>为中景、<b class='key'>取景</b> &lt;Subject 1&gt; 腰部以上；镜头以大幅、<b class='key'>快速</b>向 &lt;Subject 1&gt; 猛推，这是一次突然的急推<b class='key'>变焦</b>；<b class='key'>机位</b>位置全程固定在同一点，画面变化全部来自镜头<b class='key'>变焦</b>。发丝与衣摆随微风轻摆。
+
+overall_soundscape:
+全片是纯环境声段落，以安静的午后庭院底噪贯穿：风穿过廊道、竹叶相互摩擦的沙沙声、远处池水极轻的水面声。
+
+non_diegetic_music:
+N/A
+</div>
+</div></td></tr>
+<tr class='main' id='row-D6' onclick="tog('D6')">
+<td><span class='name'><span class='sid'>D6</span>揭示运镜<span class='en'>Reveal</span></span></td>
+<td>复合</td>
+<td><div class='vars'>揭示运镜：起手被前景朱红柱挡住，机位左移让遮挡滑出画面 + 焦点由柱子移到主体（先虚后实）</div></td>
+<td><span class='badge c-base'>① 原生</span><div class='spec'>不挂任何运镜 LoRA</div></td>
+<td><span class='path'>videos/D6.mp4</span><div class='spec'>1080P · 1664×1248 · 10s / 243 帧</div><video src='videos/D6.mp4' controls preload='metadata'></video></td>
+</tr>
+<tr class='exp' id='exp-D6'><td colspan='5'><div class='inner'>
+<div class='subttl'>本镜完整提示词（镜头层关键词已高亮）</div>
+<div class='pblock'>subject_definitions:
+&lt;Subject 1&gt; 是鹄仙，一位年轻男性数字人；他的面部特征、发型与整套服装身份来自 &lt;Picture 1&gt;。
+&lt;Picture 1&gt; 是鹄仙的四视图身份卡，提供其面部、体型、发型与整套服装身份。
+&lt;Subject 2&gt; 是主体所处的环境——一座中国古典庭院外廊与克制赛博朋克科技相融的白天实景；其空间形制、材质与光位氛围参照 &lt;Picture 2&gt;。
+
+summary:
+[reference generation] 一条连续长镜：画面起初被一根朱红木柱的柱身挡住，柱子是实的、柱子后方是虚的；<b class='key'>机位</b>随后向左<b class='key'>横移</b>让<b class='key'>遮挡</b>移开，<b class='key'>焦点</b>由柱子落到 &lt;Subject 1&gt; 身上，他从虚到实清晰地显现出来。
+
+retention_analysis:
+&lt;Subject 1&gt;（出现于 [Shot 1]）：fully_preserved - 面部、身份、发型与整套服装来自 &lt;Picture 1&gt;，全程完整保留。
+&lt;Subject 2&gt;（环境，出现于 [Shot 1] 全片）：weak_reference - 只保留外廊这一类空间的形制、材质与光位氛围；&lt;Picture 2&gt; 仅作环境形制与光位氛围的参照；<b class='key'>构图</b>与<b class='key'>机位</b>一律以本提示词的镜头描述为准。
+
+detailed_description:
+成片为单条连续长镜，一镜到底。
+[Shot 1] 画面起初被一根朱红木柱的柱身挡住——柱身占据画面左侧、清晰锐利，柱子后方的庭院与外廊是虚的。 这里是那座中国古典庭院外廊与克制赛博朋克科技相融的白天实景。 近景处有一个元素位于<b class='key'>机位</b>与 &lt;Subject 1&gt; 之间；<b class='key'>焦点</b>由<b class='key'>前景</b>移到背景，<b class='key'>前景</b>转虚、背景转实；<b class='key'>机位</b>以<b class='key'>慢速</b>向左<b class='key'>横移</b>，末帧 &lt;Subject 1&gt; 位于画面右侧；<b class='key'>机位</b>沿横向侧移，镜头朝向全程锁定在同一方向。 &lt;Subject 1&gt; 站在走廊中，单手微微抬起正在安静的思考；柱子移开、<b class='key'>焦点</b>落定之后，他从虚到实清晰地显现出来。
+
+overall_soundscape:
+全片是纯环境声段落，以安静的午后庭院底噪贯穿：风穿过廊道、竹叶相互摩擦的沙沙声、远处池水极轻的水面声。
+
+non_diegetic_music:
+N/A
+</div>
+</div></td></tr>
+<tr class='main' id='row-D7' onclick="tog('D7')">
+<td><span class='name'><span class='sid'>D7</span>推+仰复合<span class='en'>Push In + Tilt Up</span></span></td>
+<td>复合</td>
+<td><div class='vars'>机位前移推近 + 同时向上仰摇</div></td>
+<td><span class='badge c-base'>① 原生</span><div class='spec'>不挂任何运镜 LoRA</div></td>
+<td><span class='path'>videos/D7.mp4</span><div class='spec'>1080P · 1664×1248 · 10s / 243 帧</div><video src='videos/D7.mp4' controls preload='metadata'></video></td>
+</tr>
+<tr class='exp' id='exp-D7'><td colspan='5'><div class='inner'>
+<div class='subttl'>本镜完整提示词（镜头层关键词已高亮）</div>
+<div class='pblock'>subject_definitions:
+&lt;Subject 1&gt; 是鹄仙，一位年轻男性数字人；他的面部特征、发型与整套服装身份来自 &lt;Picture 1&gt;。
+&lt;Picture 1&gt; 是鹄仙的四视图身份卡，提供其面部、体型、发型与整套服装身份。
+&lt;Subject 2&gt; 是主体所处的环境——一座中国古典庭院外廊与克制赛博朋克科技相融的白天实景；其空间形制、材质与光位氛围参照 &lt;Picture 2&gt;。
+
+summary:
+[reference generation] 一条连续长镜：&lt;Subject 1&gt; 站在走廊中，单手微微抬起正在安静的思考，发丝与衣摆随微风轻摆。
+
+retention_analysis:
+&lt;Subject 1&gt;（出现于 [Shot 1]）：fully_preserved - 面部、身份、发型与整套服装来自 &lt;Picture 1&gt;，全程完整保留。
+&lt;Subject 2&gt;（环境，出现于 [Shot 1] 全片）：weak_reference - 只保留外廊这一类空间的形制、材质与光位氛围；&lt;Picture 2&gt; 仅作环境形制与光位氛围的参照；<b class='key'>构图</b>与<b class='key'>机位</b>一律以本提示词的镜头描述为准。
+
+detailed_description:
+成片为单条连续长镜，一镜到底。
+[Shot 1] &lt;Subject 1&gt; 站在走廊中，单手微微抬起正在安静的思考；这里是那座中国古典庭院外廊与克制赛博朋克科技相融的白天实景。 起手<b class='key'>景别</b>为中景、<b class='key'>取景</b> &lt;Subject 1&gt; 腰部以上；<b class='key'>机位</b>以<b class='key'>慢速</b>前移<b class='key'>推近</b>，<b class='key'>推近</b>贯穿全片持续<b class='key'>稳定</b>，末帧为 &lt;Subject 1&gt; 胸口以上的中近景；<b class='key'>焦距</b>全程锁定在同一档位；同时<b class='key'>机位</b>以<b class='key'>慢速</b>向上仰<b class='key'>摇</b>。发丝与衣摆随微风轻摆。
+
+overall_soundscape:
+全片是纯环境声段落，以安静的午后庭院底噪贯穿：风穿过廊道、竹叶相互摩擦的沙沙声、远处池水极轻的水面声。
+
+non_diegetic_music:
+N/A
+</div>
+</div></td></tr>
+</table>
+<h2 id='cat5'>双人机位<span class='en'>Two-person</span></h2>
+<div class='sub' style='margin-bottom:12px'>画面里同时出现两个人，机位服务于人物关系与轴线。　<b>6</b> 镜</div>
+<table><tr><th style='width:262px'>运镜名称</th><th style='width:122px'>运镜类型</th><th style='width:430px'>镜头提示词</th><th style='width:376px'>LoRA 类型</th><th>最佳实践成片</th></tr>
+<tr class='main' id='row-G1' onclick="tog('G1')">
+<td><span class='name'><span class='sid'>G1</span>过肩镜头<span class='en'>Over-the-Shoulder</span></span></td>
+<td>双人机位</td>
+<td><div class='vars'>静态过肩：近景是哥哥的肩头，越过他肩头看向对面的妹妹（对话经典机位）</div></td>
+<td><span class='badge c-base'>① 原生</span><div class='spec'>不挂任何运镜 LoRA</div></td>
+<td><span class='path'>videos/G1.mp4</span><div class='spec'>1080P · 1664×1248 · 10s / 243 帧</div><video src='videos/G1.mp4' controls preload='metadata'></video></td>
+</tr>
+<tr class='exp' id='exp-G1'><td colspan='5'><div class='inner'>
+<div class='subttl'>本镜完整提示词（镜头层关键词已高亮）</div>
+<div class='pblock'>subject_definitions:
+&lt;Subject 1&gt; 是鹄仙，哥哥，一位年轻男性数字人；他的面部特征、发型与整套服装身份来自 &lt;Picture 1&gt;。
+&lt;Subject 2&gt; 是鹄仙的妹妹，一位年轻女性；她的面部特征、发型与整套服装身份来自 &lt;Picture 2&gt;——米色绣花汉服、蕾丝云肩、浅蓝渐变的百褶裙、发间的粉色蝴蝶结、浅色绣花平底鞋。
+&lt;Picture 1&gt; 是 &lt;Subject 1&gt; 的四视图身份卡，提供其面部、体型、发型与整套服装身份。
+&lt;Picture 2&gt; 是 &lt;Subject 2&gt; 的四视图身份卡，提供其面部、体型、发型与整套服装身份。
+&lt;Subject 3&gt; 是两人所处的环境——一座中国古典庭院外廊与克制赛博朋克科技相融的白天实景；其空间形制、材质与光位氛围参照 &lt;Picture 3&gt;。
+
+summary:
+[reference generation] 一条连续长镜：画面近景是哥哥的肩头，越过他的肩头看向对面的妹妹；哥哥压低声音带来一个江湖上的消息，妹妹听完后抬眼应下。
+
+retention_analysis:
+&lt;Subject 1&gt;（出现于 [Shot 1]）：fully_preserved - 面部、身份、发型与整套服装来自 &lt;Picture 1&gt;，全程完整保留。
+&lt;Subject 2&gt;（出现于 [Shot 1]）：fully_preserved - 面部、身份、发型与整套服装来自 &lt;Picture 2&gt;，全程完整保留。
+&lt;Subject 3&gt;（环境，出现于 [Shot 1] 全片）：weak_reference - 只保留外廊这一类空间的形制、材质与光位氛围；&lt;Picture 3&gt; 仅作环境形制与光位氛围的参照；<b class='key'>构图</b>与<b class='key'>机位</b>一律以本提示词的镜头描述为准。
+
+detailed_description:
+成片为单条连续长镜，一镜到底。
+[Shot 1] 画面近景是哥哥的左肩与侧后背——肩头虚化、占据画面左下一角；越过他的肩头看向对面的妹妹：妹妹在廊道里正对着他、相距约一步半，微微侧头听着。这里是那座中国古典庭院外廊与克制赛博朋克科技相融的白天实景。 <b class='key'>景别</b>为中景、<b class='key'>取景</b> &lt;Subject 2&gt; 腰部以上；过肩<b class='key'>机位</b>——<b class='key'>机位</b>在 &lt;Subject 1&gt; 的肩后、看向 &lt;Subject 2&gt;，&lt;Subject 1&gt; 的肩头位于近景。 哥哥先开口，&lt;Subject 1&gt; 以画外音说道：&lt;d&gt;[Chinese] 青锋门的人昨夜进了城，怕是冲着你来的。&lt;/d&gt;此时画面近景仍是他的肩背。 妹妹听着、眼神跟着他比划的手移动。&lt;Subject 2&gt; 抬眼直视他、语气干脆地回答：&lt;d&gt;[Chinese] 那正好，这笔账今晚就跟他们算清楚。&lt;/d&gt; 说完她指尖轻轻收拢、握住袖口；衣袂与发丝随微风轻摆。
+
+overall_soundscape:
+安静的午后庭院底噪贯穿全片：风穿过廊道、竹叶相互摩擦的沙沙声、远处池水极轻的水面声；其间有衣料摩擦、两人呼吸与一次很轻的衣袂翻动声。
+
+non_diegetic_music:
+N/A
+</div>
+</div></td></tr>
+<tr class='main' id='row-G2' onclick="tog('G2')">
+<td><span class='name'><span class='sid'>G2</span>正反打<span class='en'>Shot / Reverse Shot</span></span></td>
+<td>双人机位</td>
+<td><div class='vars'>正反打：前段越过哥哥的肩看妹妹，约第 5 秒硬切到越过妹妹的肩看哥哥</div></td>
+<td><span class='badge c-base'>① 原生</span><div class='spec'>不挂任何运镜 LoRA</div></td>
+<td><span class='path'>videos/G2.mp4</span><div class='spec'>1080P · 1664×1248 · 10s / 243 帧</div><video src='videos/G2.mp4' controls preload='metadata'></video></td>
+</tr>
+<tr class='exp' id='exp-G2'><td colspan='5'><div class='inner'>
+<div class='subttl'>本镜完整提示词（镜头层关键词已高亮）</div>
+<div class='pblock'>subject_definitions:
+&lt;Subject 1&gt; 是鹄仙，哥哥，一位年轻男性数字人；他的面部特征、发型与整套服装身份来自 &lt;Picture 1&gt;。
+&lt;Subject 2&gt; 是鹄仙的妹妹，一位年轻女性；她的面部特征、发型与整套服装身份来自 &lt;Picture 2&gt;——米色绣花汉服、蕾丝云肩、浅蓝渐变的百褶裙、发间的粉色蝴蝶结、浅色绣花平底鞋。
+&lt;Picture 1&gt; 是 &lt;Subject 1&gt; 的四视图身份卡，提供其面部、体型、发型与整套服装身份。
+&lt;Picture 2&gt; 是 &lt;Subject 2&gt; 的四视图身份卡，提供其面部、体型、发型与整套服装身份。
+&lt;Subject 3&gt; 是两人所处的环境——一座中国古典庭院外廊与克制赛博朋克科技相融的白天实景；其空间形制、材质与光位氛围参照 &lt;Picture 3&gt;。
+
+summary:
+[reference generation] 一条连续长镜：兄妹两人在外廊里相对而立；哥哥先压低声音说了一句，约在第 5 秒处<b class='key'>机位</b>硬切到另一侧，妹妹接着应他一句。
+
+retention_analysis:
+&lt;Subject 1&gt;（出现于 [Shot 1]）：fully_preserved - 面部、身份、发型与整套服装来自 &lt;Picture 1&gt;，全程完整保留。
+&lt;Subject 2&gt;（出现于 [Shot 1]）：fully_preserved - 面部、身份、发型与整套服装来自 &lt;Picture 2&gt;，全程完整保留。
+&lt;Subject 3&gt;（环境，出现于 [Shot 1] 全片）：weak_reference - 只保留外廊这一类空间的形制、材质与光位氛围；&lt;Picture 3&gt; 仅作环境形制与光位氛围的参照；<b class='key'>构图</b>与<b class='key'>机位</b>一律以本提示词的镜头描述为准。
+
+detailed_description:
+成片为单条连续长镜，一镜到底。
+[Shot 1] 画面前段越过哥哥的肩头看向妹妹：近景是哥哥的左肩与侧后背（虚化），妹妹在对面清晰可见、微微侧头听着。这里是那座中国古典庭院外廊与克制赛博朋克科技相融的白天实景。 前段：<b class='key'>景别</b>为中景、<b class='key'>取景</b> &lt;Subject 2&gt; 腰部以上；过肩<b class='key'>机位</b>——<b class='key'>机位</b>在 &lt;Subject 1&gt; 的肩后、看向 &lt;Subject 2&gt;，&lt;Subject 1&gt; 的肩头位于近景。约在第 5 秒处硬切；后段：<b class='key'>景别</b>为中景、<b class='key'>取景</b> &lt;Subject 1&gt; 腰部以上；过肩<b class='key'>机位</b>——<b class='key'>机位</b>在 &lt;Subject 2&gt; 的肩后、看向 &lt;Subject 1&gt;，&lt;Subject 2&gt; 的肩头位于近景。 前段哥哥先开口，&lt;Subject 1&gt; 以画外音说道：&lt;d&gt;[Chinese] 青锋门的人昨夜进了城，怕是冲着你来的。&lt;/d&gt;此时画面近景仍是他的肩背。 约在第 5 秒处硬切到另一侧；后段妹妹应他，&lt;Subject 2&gt; 以画外音回答：&lt;d&gt;[Chinese] 那正好，这笔账今晚就跟他们算清楚。&lt;/d&gt;此时画面近景仍是她的肩背。 两段之间是一对一问一答的衔接。衣袂与发丝随微风轻摆。
+
+overall_soundscape:
+安静的午后庭院底噪贯穿全片：风穿过廊道、竹叶相互摩擦的沙沙声、远处池水极轻的水面声；其间有衣料摩擦、两人呼吸与一次很轻的衣袂翻动声。
+
+non_diegetic_music:
+N/A
+</div>
+</div></td></tr>
+<tr class='main' id='row-G3' onclick="tog('G3')">
+<td><span class='name'><span class='sid'>G3</span>双人同框<span class='en'>Two-Shot</span></span></td>
+<td>双人机位</td>
+<td><div class='vars'>静态双人同框：两人同入画、交代关系（对话的标准关系镜头）</div></td>
+<td><span class='badge c-base'>① 原生</span><div class='spec'>不挂任何运镜 LoRA</div></td>
+<td><span class='path'>videos/G3.mp4</span><div class='spec'>1080P · 1664×1248 · 10s / 243 帧</div><video src='videos/G3.mp4' controls preload='metadata'></video></td>
+</tr>
+<tr class='exp' id='exp-G3'><td colspan='5'><div class='inner'>
+<div class='subttl'>本镜完整提示词（镜头层关键词已高亮）</div>
+<div class='pblock'>subject_definitions:
+&lt;Subject 1&gt; 是鹄仙，哥哥，一位年轻男性数字人；他的面部特征、发型与整套服装身份来自 &lt;Picture 1&gt;。
+&lt;Subject 2&gt; 是鹄仙的妹妹，一位年轻女性；她的面部特征、发型与整套服装身份来自 &lt;Picture 2&gt;——米色绣花汉服、蕾丝云肩、浅蓝渐变的百褶裙、发间的粉色蝴蝶结、浅色绣花平底鞋。
+&lt;Picture 1&gt; 是 &lt;Subject 1&gt; 的四视图身份卡，提供其面部、体型、发型与整套服装身份。
+&lt;Picture 2&gt; 是 &lt;Subject 2&gt; 的四视图身份卡，提供其面部、体型、发型与整套服装身份。
+&lt;Subject 3&gt; 是两人所处的环境——一座中国古典庭院外廊与克制赛博朋克科技相融的白天实景；其空间形制、材质与光位氛围参照 &lt;Picture 3&gt;。
+
+summary:
+[reference generation] 一条连续长镜：兄妹两人同时入画，在外廊里相对而立；哥哥带来一个江湖上的消息，妹妹听完后抬眼应下。
+
+retention_analysis:
+&lt;Subject 1&gt;（出现于 [Shot 1]）：fully_preserved - 面部、身份、发型与整套服装来自 &lt;Picture 1&gt;，全程完整保留。
+&lt;Subject 2&gt;（出现于 [Shot 1]）：fully_preserved - 面部、身份、发型与整套服装来自 &lt;Picture 2&gt;，全程完整保留。
+&lt;Subject 3&gt;（环境，出现于 [Shot 1] 全片）：weak_reference - 只保留外廊这一类空间的形制、材质与光位氛围；&lt;Picture 3&gt; 仅作环境形制与光位氛围的参照；<b class='key'>构图</b>与<b class='key'>机位</b>一律以本提示词的镜头描述为准。
+
+detailed_description:
+成片为单条连续长镜，一镜到底。
+[Shot 1] 画面里兄妹两人同时入画——两人在外廊里相对而立、相距约一步半：哥哥略侧身、把妹妹护在靠里的一侧，一只手负在身后、另一只手抬起来比划着。这里是那座中国古典庭院外廊与克制赛博朋克科技相融的白天实景。 <b class='key'>景别</b>为中景、<b class='key'>取景</b>腰部以上；双人同框——&lt;Subject 1&gt; 与 &lt;Subject 2&gt; 两人同时在画面内。 哥哥先开口，&lt;Subject 1&gt; 把声音压得很低、一字一字地慢慢说：&lt;d&gt;[Chinese] 青锋门的人昨夜进了城，怕是冲着你来的。&lt;/d&gt; 妹妹微微侧头听着，随后抬眼直视哥哥，&lt;Subject 2&gt; 抬眼直视他、语气干脆地回答：&lt;d&gt;[Chinese] 那正好，这笔账今晚就跟他们算清楚。&lt;/d&gt; 两人的神态都沉着、警觉；衣袂与发丝随微风轻摆。
+
+overall_soundscape:
+安静的午后庭院底噪贯穿全片：风穿过廊道、竹叶相互摩擦的沙沙声、远处池水极轻的水面声；其间有衣料摩擦、两人呼吸与一次很轻的衣袂翻动声。
+
+non_diegetic_music:
+N/A
+</div>
+</div></td></tr>
+<tr class='main' id='row-G4' onclick="tog('G4')">
+<td><span class='name'><span class='sid'>G4</span>双人半环绕 180°<span class='en'>Two-shot Half Orbit 180</span></span></td>
+<td>双人机位</td>
+<td><div class='vars'>机位以慢速沿弧线绕两人向镜头右侧转过约 180°，从两人的正面落到正背面</div></td>
+<td><span class='badge c-base'>① 原生</span><div class='spec'>不挂任何运镜 LoRA</div></td>
+<td><span class='path'>videos/G4.mp4</span><div class='spec'>1080P · 1664×1248 · 10s / 243 帧</div><video src='videos/G4.mp4' controls preload='metadata'></video></td>
+</tr>
+<tr class='exp' id='exp-G4'><td colspan='5'><div class='inner'>
+<div class='subttl'>本镜完整提示词（镜头层关键词已高亮）</div>
+<div class='pblock'>subject_definitions:
+&lt;Subject 1&gt; 是鹄仙，哥哥，一位年轻男性数字人；他的面部特征、发型与整套服装身份来自 &lt;Picture 1&gt;。
+&lt;Subject 2&gt; 是鹄仙的妹妹，一位年轻女性；她的面部特征、发型与整套服装身份来自 &lt;Picture 2&gt;——米色绣花汉服、蕾丝云肩、浅蓝渐变的百褶裙、发间的粉色蝴蝶结、浅色绣花平底鞋。
+&lt;Picture 1&gt; 是 &lt;Subject 1&gt; 的四视图身份卡，提供其面部、体型、发型与整套服装身份。
+&lt;Picture 2&gt; 是 &lt;Subject 2&gt; 的四视图身份卡，提供其面部、体型、发型与整套服装身份。
+&lt;Subject 3&gt; 是两人所处的环境——一座中国古典庭院外廊与克制赛博朋克科技相融的白天实景；其空间形制、材质与光位氛围参照 &lt;Picture 3&gt;。
+
+summary:
+[reference generation] 一条连续长镜：兄妹两人在外廊里相对而立；<b class='key'>机位</b>以<b class='key'>慢速</b>沿<b class='key'>弧线</b>绕两人转过约 180 度、交代两人的空间关系，期间哥哥带来一个江湖上的消息，妹妹抬眼应下。
+
+retention_analysis:
+&lt;Subject 1&gt;（出现于 [Shot 1]）：fully_preserved - 面部、身份、发型与整套服装来自 &lt;Picture 1&gt;，全程完整保留。
+&lt;Subject 2&gt;（出现于 [Shot 1]）：fully_preserved - 面部、身份、发型与整套服装来自 &lt;Picture 2&gt;，全程完整保留。
+&lt;Subject 3&gt;（环境，出现于 [Shot 1] 全片）：weak_reference - 只保留外廊这一类空间的形制、材质与光位氛围；&lt;Picture 3&gt; 仅作环境形制与光位氛围的参照；<b class='key'>构图</b>与<b class='key'>机位</b>一律以本提示词的镜头描述为准。
+
+detailed_description:
+成片为单条连续长镜，一镜到底。
+[Shot 1] 画面里兄妹两人同时入画——两人在外廊里相对而立、相距约一步半；这里是那座中国古典庭院外廊与克制赛博朋克科技相融的白天实景。 <b class='key'>景别</b>为全身景、<b class='key'>取景</b>两人全身并留出环境；双人同框——两人同时在画面内；<b class='key'>机位</b>以<b class='key'>慢速</b>沿<b class='key'>弧线</b>绕两人向镜头右侧移动、<b class='key'>弧线</b>约 180 度；<b class='key'>机位</b>始终把两人保持在画面中央；两人保持各自的站姿与朝向、留在原地。 <b class='key'>环绕</b>过程中哥哥先开口，&lt;Subject 1&gt; 把声音压得很低、一字一字地慢慢说：&lt;d&gt;[Chinese] 青锋门的人昨夜进了城，怕是冲着你来的。&lt;/d&gt; 妹妹微微侧头听着，随后抬眼直视哥哥，&lt;Subject 2&gt; 抬眼直视他、语气干脆地回答：&lt;d&gt;[Chinese] 那正好，这笔账今晚就跟他们算清楚。&lt;/d&gt; 两人的衣袂与发丝随微风轻摆。
+
+overall_soundscape:
+安静的午后庭院底噪贯穿全片：风穿过廊道、竹叶相互摩擦的沙沙声、远处池水极轻的水面声；其间有衣料摩擦、两人呼吸与一次很轻的衣袂翻动声。
+
+non_diegetic_music:
+N/A
+</div>
+</div></td></tr>
+<tr class='main' id='row-G5' onclick="tog('G5')">
+<td><span class='name'><span class='sid'>G5</span>双人横移<span class='en'>Lateral Truck Two-Shot</span></span></td>
+<td>双人机位</td>
+<td><div class='vars'>双人横移：机位横向平移、两人同框，镜头朝向不变（不摆转）</div></td>
+<td><span class='badge c-base'>① 原生</span><div class='spec'>不挂任何运镜 LoRA</div></td>
+<td><span class='path'>videos/G5.mp4</span><div class='spec'>1080P · 1664×1248 · 10s / 243 帧</div><video src='videos/G5.mp4' controls preload='metadata'></video></td>
+</tr>
+<tr class='exp' id='exp-G5'><td colspan='5'><div class='inner'>
+<div class='subttl'>本镜完整提示词（镜头层关键词已高亮）</div>
+<div class='pblock'>subject_definitions:
+&lt;Subject 1&gt; 是鹄仙，哥哥，一位年轻男性数字人；他的面部特征、发型与整套服装身份来自 &lt;Picture 1&gt;。
+&lt;Subject 2&gt; 是鹄仙的妹妹，一位年轻女性；她的面部特征、发型与整套服装身份来自 &lt;Picture 2&gt;——米色绣花汉服、蕾丝云肩、浅蓝渐变的百褶裙、发间的粉色蝴蝶结、浅色绣花平底鞋。
+&lt;Picture 1&gt; 是 &lt;Subject 1&gt; 的四视图身份卡，提供其面部、体型、发型与整套服装身份。
+&lt;Picture 2&gt; 是 &lt;Subject 2&gt; 的四视图身份卡，提供其面部、体型、发型与整套服装身份。
+&lt;Subject 3&gt; 是两人所处的环境——一座中国古典庭院外廊与克制赛博朋克科技相融的白天实景；其空间形制、材质与光位氛围参照 &lt;Picture 3&gt;。
+
+summary:
+[reference generation] 一条连续长镜：兄妹两人在外廊里相对而立；<b class='key'>机位</b>横向平移交代两人的空间关系，期间哥哥带来一个江湖上的消息，妹妹抬眼应下。
+
+retention_analysis:
+&lt;Subject 1&gt;（出现于 [Shot 1]）：fully_preserved - 面部、身份、发型与整套服装来自 &lt;Picture 1&gt;，全程完整保留。
+&lt;Subject 2&gt;（出现于 [Shot 1]）：fully_preserved - 面部、身份、发型与整套服装来自 &lt;Picture 2&gt;，全程完整保留。
+&lt;Subject 3&gt;（环境，出现于 [Shot 1] 全片）：weak_reference - 只保留外廊这一类空间的形制、材质与光位氛围；&lt;Picture 3&gt; 仅作环境形制与光位氛围的参照；<b class='key'>构图</b>与<b class='key'>机位</b>一律以本提示词的镜头描述为准。
+
+detailed_description:
+成片为单条连续长镜，一镜到底。
+[Shot 1] 画面里兄妹两人同时入画——两人在外廊里相对而立、相距约一步半。这里是那座中国古典庭院外廊与克制赛博朋克科技相融的白天实景。 <b class='key'>景别</b>为中景、<b class='key'>取景</b>腰部以上；双人同框——两人同时在画面内；<b class='key'>机位</b>以<b class='key'>慢速</b>向右<b class='key'>横移</b>；<b class='key'>机位</b>沿横向侧移，镜头朝向全程锁定在同一方向。 哥哥先开口，&lt;Subject 1&gt; 把声音压得很低、一字一字地慢慢说：&lt;d&gt;[Chinese] 青锋门的人昨夜进了城，怕是冲着你来的。&lt;/d&gt; 妹妹微微侧头听着，随后抬眼直视哥哥，&lt;Subject 2&gt; 抬眼直视他、语气干脆地回答：&lt;d&gt;[Chinese] 那正好，这笔账今晚就跟他们算清楚。&lt;/d&gt; <b class='key'>机位</b><b class='key'>横移</b>时，近处的柱身与远处的柱列产生不同的相对位移，画面的纵深被拉开；发丝与衣摆随微风轻摆。
+
+overall_soundscape:
+安静的午后庭院底噪贯穿全片：风穿过廊道、竹叶相互摩擦的沙沙声、远处池水极轻的水面声；其间有衣料摩擦、两人呼吸与一次很轻的衣袂翻动声。
+
+non_diegetic_music:
+N/A
+</div>
+</div></td></tr>
+<tr class='main' id='row-G6' onclick="tog('G6')">
+<td><span class='name'><span class='sid'>G6</span>过肩推近<span class='en'>OTS Push-In</span></span></td>
+<td>双人机位</td>
+<td><div class='vars'>过肩推近：越过哥哥的肩头向妹妹推近，末帧收成胸以上的中近景，强化情绪</div></td>
+<td><span class='badge c-base'>① 原生</span><div class='spec'>不挂任何运镜 LoRA</div></td>
+<td><span class='path'>videos/G6.mp4</span><div class='spec'>1080P · 1664×1248 · 10s / 243 帧</div><video src='videos/G6.mp4' controls preload='metadata'></video></td>
+</tr>
+<tr class='exp' id='exp-G6'><td colspan='5'><div class='inner'>
+<div class='subttl'>本镜完整提示词（镜头层关键词已高亮）</div>
+<div class='pblock'>subject_definitions:
+&lt;Subject 1&gt; 是鹄仙，哥哥，一位年轻男性数字人；他的面部特征、发型与整套服装身份来自 &lt;Picture 1&gt;。
+&lt;Subject 2&gt; 是鹄仙的妹妹，一位年轻女性；她的面部特征、发型与整套服装身份来自 &lt;Picture 2&gt;——米色绣花汉服、蕾丝云肩、浅蓝渐变的百褶裙、发间的粉色蝴蝶结、浅色绣花平底鞋。
+&lt;Picture 1&gt; 是 &lt;Subject 1&gt; 的四视图身份卡，提供其面部、体型、发型与整套服装身份。
+&lt;Picture 2&gt; 是 &lt;Subject 2&gt; 的四视图身份卡，提供其面部、体型、发型与整套服装身份。
+&lt;Subject 3&gt; 是两人所处的环境——一座中国古典庭院外廊与克制赛博朋克科技相融的白天实景；其空间形制、材质与光位氛围参照 &lt;Picture 3&gt;。
+
+summary:
+[reference generation] 一条连续长镜：画面近景是哥哥的肩头，越过他的肩头看向对面的妹妹；哥哥压低声音带来一个江湖上的消息，<b class='key'>机位</b>向妹妹持续<b class='key'>推近</b>，她抬眼应下。
+
+retention_analysis:
+&lt;Subject 1&gt;（出现于 [Shot 1]）：fully_preserved - 面部、身份、发型与整套服装来自 &lt;Picture 1&gt;，全程完整保留。
+&lt;Subject 2&gt;（出现于 [Shot 1]）：fully_preserved - 面部、身份、发型与整套服装来自 &lt;Picture 2&gt;，全程完整保留。
+&lt;Subject 3&gt;（环境，出现于 [Shot 1] 全片）：weak_reference - 只保留外廊这一类空间的形制、材质与光位氛围；&lt;Picture 3&gt; 仅作环境形制与光位氛围的参照；<b class='key'>构图</b>与<b class='key'>机位</b>一律以本提示词的镜头描述为准。
+
+detailed_description:
+成片为单条连续长镜，一镜到底。
+[Shot 1] 画面近景是哥哥的左肩与侧后背——肩头虚化、占据画面左下一角；越过他的肩头看向对面的妹妹，妹妹在廊道里正对着他、微微侧头听着。这里是那座中国古典庭院外廊与克制赛博朋克科技相融的白天实景。 过肩<b class='key'>机位</b>——<b class='key'>机位</b>在 &lt;Subject 1&gt; 的肩后、看向 &lt;Subject 2&gt;，&lt;Subject 1&gt; 的肩头位于近景；<b class='key'>机位</b>起手为<b class='key'>取景</b> &lt;Subject 2&gt; 腰部以上的中景；<b class='key'>机位</b>以<b class='key'>慢速</b><b class='key'>向前推进</b>、贯穿全片持续<b class='key'>稳定</b>；末帧为<b class='key'>取景</b> &lt;Subject 2&gt; 胸以上的中近景；<b class='key'>焦距</b>全程锁定在同一档位。  哥哥先开口，&lt;Subject 1&gt; 以画外音说道：&lt;d&gt;[Chinese] 青锋门的人昨夜进了城，怕是冲着你来的。&lt;/d&gt;此时画面近景仍是他的肩背。 妹妹听着、&lt;Subject 2&gt; 抬眼直视他、语气干脆地回答：&lt;d&gt;[Chinese] 那正好，这笔账今晚就跟他们算清楚。&lt;/d&gt; 说到这句话时，<b class='key'>机位</b>正好收成她胸以上的中近景；他的肩头随之在画面中变大并滑向画外；发丝与衣摆随微风轻摆。
+
+
+overall_soundscape:
+安静的午后庭院底噪贯穿全片：风穿过廊道、竹叶相互摩擦的沙沙声、远处池水极轻的水面声；其间有衣料摩擦、两人呼吸与一次很轻的衣袂翻动声。
+
+non_diegetic_music:
+N/A
+</div>
+</div></td></tr>
+</table>
+<div class='foot'>H3 运镜测试 · 最佳实践梳理 · 生成于 2026-10-08 20:25</div>
+</div>
+<script>
+function tog(sid){
+  var r=document.getElementById('exp-'+sid), m=document.getElementById('row-'+sid);
+  var on=r.classList.toggle('on'); r.style.display=on?'table-row':'none';
+  m.classList.toggle('open',on);
+}
+</script>
+</body></html>
