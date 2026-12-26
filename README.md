@@ -1,0 +1,229 @@
+# PigHoush Tela
+
+**Windows 本地视频生成工作台（Studio 层）**：把 `tela` 引擎包成一整套能用的界面——参数档、素材组接力、队列、历史、超分、模型体检都在这里，双击一个 bat 就能起。
+
+[![MIT](https://img.shields.io/badge/license-MIT-3da639.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-3776AB.svg)](https://www.python.org/)
+[![Platform](https://img.shields.io/badge/platform-Windows-0078D4.svg)](#前置条件)
+[![CI](https://github.com/PigHoush/PigHoush-Tela/actions/workflows/ci.yml/badge.svg)](https://github.com/PigHoush/PigHoush-Tela/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/PigHoush/PigHoush-Tela?label=release&color=2ea44f)](https://github.com/PigHoush/PigHoush-Tela/releases/latest)
+[![Engine](https://img.shields.io/badge/engine-tela%20·%20BUSL--1.1-orange.svg)](THIRD-PARTY.md)
+[![No build step](https://img.shields.io/badge/frontend-原生%20ES%20模块%20·%20无构建-555.svg)](#目录)
+
+**当前源码版本 `v1.0.5`（引擎 0.5.26）** · [下载发布包](https://github.com/PigHoush/PigHoush-Tela/releases/latest) · [变更记录](CHANGELOG.md) · [使用说明书](docs/user-guide.md)
+
+> **`v1.0.3` / `v1.0.4` 没有重新打包**（`v1.0.3` 修运行中展开日志空白，`v1.0.4` 是 #21 第二部分：结构化进度 + 横幅细条 + 刷新能接上），这两版在发布页上只有 update 包。**`v1.0.5`（资产区整改：素材目录直挑 / 草稿可取消 / 空态引导 / 音色试听 / 标签可点）已补整包**——`PigHoush-Tela-Win-1.0.5-full.zip`，658.6 MB，内含引擎 0.5.26，发布页上最新的整包就是 `v1.0.5`。要 `v1.0.3` / `v1.0.4` 的改动，从源码跑或自行 `python -m app` 起即可。
+
+> **发布包有两种形态，先看自己下的是哪种：** 轻包只含程序与运行时，引擎、ffmpeg 自备（`tools\build-portable.ps1` 不带开关时打的就是这一种）；**单包**（`PigHoush-Tela-Win-<版本>-full.zip`，自 `v1.0.2` 起才真正把引擎打进去）已经把引擎、ffmpeg、cublasLt 放进 `engine\`，解压双击即可开界面，只剩权重需要下载。
+>
+> **单包约 660 MB（`v1.0.2` 667 MB、`v1.0.5` 658.6 MB），单连接下载。** 发行页只放整包，没有分卷；国内网络往往只有几十 KB/s，建议挂代理或换网络好的时段下。下载后先跟同页的 `SHA256.txt` 对一遍，确认没传坏。**v1.0.1 及更早的 `-full.zip` 只有 29 MB，那是不含引擎的轻包**，靠它升级的人需要自己把引擎放进 `engine\`。
+>
+> **权重永远不在包里。** 模型约 90 GB，在「模型体检」里按清单下载（多源、断点续传、sha256 校验），或直接把模型目录指到已有的 ComfyUI `models`。
+>
+> **许可分两层，别混淆：** 本仓代码是 **MIT**；跑片必需的 `tela` 引擎是 **BUSL-1.1**（Licensor: ScrapeGraphAI Inc.），个人与非商业可用，商业营收/融资达到 100 万美元门槛需自行取得商业许可。单包随包分发引擎时保留完整许可原文（`engine\LICENSE-tela.txt`，源文件在 `docs/licenses/`）。
+
+## 第一次用（拿到发布包的人看这段）
+
+四步，只有一个地方必须你动手（下权重）：
+
+1. **解压到本地盘**（别放 OneDrive 同步目录或网络盘），双击 `启动 PigHoush Tela.bat`，浏览器会打开 `http://127.0.0.1:17861/`。
+2. **点顶栏「环境体检」**：驱动、引擎、ffmpeg、cublas、VC++ 运行库、权重逐项列结论；缺哪项写清怎么补，能自动补的点「能补的自动补」。
+3. **下权重**：`模型体检` → 挑用途 → 下载（约 90 GB）。已有 ComfyUI 的，设置 → 路径 → 模型目录，指过去即可复用，不用重下。
+4. **开工**。停止用 `停止 PigHoush Tela.bat`。
+
+包外只需准备三样，装一次就好：
+
+- **NVIDIA 驱动 580 或更新**（引擎是 CUDA 13.4 构建，低于这个版本体检直接报错）；
+- **VC++ 2015-2022 x64 运行库**（干净系统会缺，环境体检能查出来）；
+- **磁盘与显存**：权重约 90 GB，显存 12 GB 起跑得舒服（8 GB 只能跑 5–6 秒段）。
+
+![主界面：角色替换页，三栏布局（左参数与素材 / 中预览与生成历史 / 右目标参数）](docs/images/main-ui.png)
+
+## 界面
+
+三个页签共用同一套壳：顶栏读机器状态（显卡 / 引擎版本 / 显存 / 内存），中间是参数与素材，底部是操作条。
+
+| H3 生视频（文生 / 单图 / 多参 / 首尾帧） | H3 生图片（原生 4–16MP，6 步直出） |
+|---|---|
+| ![](docs/images/ui-video.png) | ![](docs/images/ui-image.png) |
+
+| 模型体检（用途齐不齐、缺几件、要下多少） | 任务中心（历史 / 队列 / 提示词库） |
+|---|---|
+| ![](docs/images/ui-models.png) | ![](docs/images/ui-center.png) |
+
+![高清超分：RelayVSR 快档与 SeedVR2 重绘两条路，可直接从生成历史里挑成片](docs/images/ui-upscale.png)
+
+## 能做什么
+
+| 面板 | 用户看到什么 / 能做什么 |
+|---|---|
+| **角色替换** | 一张角色图 + 一段原视频，一键换人；双栏 / 拉幕对照，可选 `--ref-mod` 替代角色参考图 |
+| **H3 生视频** | 文生、单图、多参（≤9 图 + 3 视 + 3 音）、首尾帧；6 个自定义参数档，点选即换 |
+| **H3 生图片** | 原生 H3-Image 6 步直出 4–16MP；局部重绘 / 人脸精修，生成后一键送去角色替换或当首帧 |
+| **高清超分** | 已有产物直接超分：RelayVSR ×2 快档，或 SeedVR2 3B 重绘；也能从生成历史里挑 |
+| **生成历史** | 缩略图墙、单张删除、批量删除（全选 / 反选，删进回收站）、素材包导出、打开输出目录 |
+| **任务中心** | 历史 / 队列 / 提示词库三个页签；整条停队列、重跑某条、看分步日志 |
+| **模型体检** | 按用途列出该装的权重，齐 / 缺与待下体积逐条写明；权重目录可关联 / 扫描已有模型目录（只登记不搬文件） |
+| **工坊** | 分镜拆词、整链接力、素材组规划与合并、素材包导出与导回 |
+| **多角色对白** | 提示词按拍切成多段（每段独立送编码），`(S1)/(S2)` 跨拍不变 → 每人一条声线；拍级体检抓「某拍没人」「台词没包 `<d>`」「某拍漏写定义」 |
+| **界面语言** | 设置窗「中文 / EN」一键切，默认中文；英文缺条目回落中文、再回落 DOM 原文，不出现空白 |
+| **成片后处理** | 模型偶尔把台词烧成画面底部字幕（提示词压不住）→ 出片后「裁底部 20% / 遮黑底部 20%」两式，默认关 |
+
+## 前置条件
+
+| 依赖 | 从哪来 | 放哪 |
+|---|---|---|
+| `tela` 引擎（`tela.exe` + `tela.dll` + CUDA 运行库） | [sfumato-ai/tela](https://github.com/sfumato-ai/tela)，BUSL-1.1；**单包已内置**，轻包要自己下 | `engine/`（默认路径，单包解压即命中） |
+| 模型权重（checkpoint / LoRA / text encoder / VAE 等） | 界面内「模型体检」按清单下载，或复用已有 ComfyUI `models` | 工程目录内 `models/`，或设置里指外部目录 |
+| `ffmpeg` / `ffprobe` | gyan.dev 构建；**单包已内置**，轻包自备 | 默认 `engine/`，或系统 PATH |
+| NVIDIA 显卡 + 驱动 580+ | — | 引擎按画幅、帧数、步数吃显存，需求不是一个定值；实际占用看引擎日志里的 VRAM 行 |
+
+`engine/`、模型目录、`data/`、`outputs/`、`input/` 都不入库（`.gitignore` 挡住），换机器要重新指一遍——设置页有一份「换机器还要重指的配置」清单。
+
+## 启动
+
+双击 `启动 PigHoush Tela.bat`：服务没跑就起进程并等它可用，已经在跑就只打开页面；起不来会把错误日志贴在窗口里并停住，不会一闪就没；停服务用 `停止 PigHoush Tela.bat`。
+
+端口写在 `data/settings.json` 的 `port`（默认 17861），启动器、停止脚本、`run_tela.py` 都读这一个值；想临时换端口就设环境变量 `TELA_PORT`（前面三个地方一样认它），平时改端口只改配置文件。
+
+手工起也可以：
+
+```pwsh
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe run_tela.py
+```
+
+`--port` 显式给了就优先用命令行，其次环境变量 `TELA_PORT`，最后才读配置文件。
+
+## AI 控制（MCP）
+
+`tools/mcp_server.py` 是一个 stdio MCP 服务，把本机界面上的能力交给支持 MCP 的客户端（Claude Code / Cursor / Codex / Claude Desktop）。
+
+- 设置页「AI 控制（MCP）」点「复制 MCP 配置」，粘进客户端的 `mcpServers`；也可以直接打印：`.\.venv\Scripts\python.exe tools\mcp_server.py --print-config`
+- 它只连 `127.0.0.1` 上正在跑的那个服务，本身不碰引擎：AI 改的参数、提交的任务都走和界面同一条 API，界面里立刻能看到，界面改的它读到的也是同一份
+- 服务没开时没有可控制的对象；`tela_launch` 可以让它把工作台起来（起完等就绪再返回）
+- 20 个工具：状态、体检、设置读写、参数档、分窗计算、命令预览、三个页签提交、队列暂停/撤单/清空、等出片、历史、画廊、提示词、拉起服务
+- 安全边界与上一节一致：等同于把界面交给这个客户端，只在本机用，不要把端口放开
+
+## 离线更新
+
+设置页「版本与更新 → 从本地包安装」：选一个 `update` 或 `full` 的 zip，先看到版本、`SHA256.txt` 比对结果和要覆盖的文件数，二次确认后才写盘；比本地老的包要再确认一次。写盘口径与在线更新相同——只动 `app/web/tools/docs/tests` 与根级文档脚本，先备份，失败按备份回滚，不碰配置、素材、产物、引擎与模型。
+
+## 安全边界（请先读这一节）
+
+这是一个**本地单机工具**，按「只服务自己这台机器」设计：
+
+- 默认只监听 `127.0.0.1`（`run_tela.py --host` 默认值），不带任何鉴权，也没有跨域白名单——它假定调用方就是本机的你自己。
+- 接口能做的事不止生成：读写 `outputs/` 与 `input/`、删除产物、调用系统资源管理器与回收站、读取模型目录、启动引擎子进程。
+- 所以**不要把端口暴露到公网**，也不要把 `--host` 改成 `0.0.0.0` 挂在共享网络上。真要远程访问，请套一层带认证的反向代理，并只在自己可信的网络里用。
+- 静态目录挂载关掉了符号链接跟随（`follow_symlink=False`）；删产物先 `resolve()` 再校验是否在 `outputs/` 内。但界面里的「打开输出目录」「打开回收站」会真的调起本机程序，这点按设计如此。
+
+发现安全问题请按 [`SECURITY.md`](SECURITY.md) 里的方式反馈，别开公开 issue。
+
+## 范围
+
+- 包含：Studio 层的后端、前端、脚本、文档，全部在本仓维护
+- 不包含：`tela` 引擎、模型权重、ffmpeg 的**分发**（按各自条款单独获取）；本机把引擎与 ffmpeg 放在项目的 `engine/` 目录，模型目录通过配置指向，都留在项目外
+
+## 代码归属与许可
+
+- 本仓源码 **MIT**（`LICENSE`），版权归 PigHoush
+- Studio 层代码都在本仓内，结构与命名按本项目规范
+- 本工具的交互结构与参数面板布局，参考了同类 H3 前端工具的通用做法；仓库内代码为本项目自行编写，未包含第三方源代码
+- 第三方组件的来源与条款见 `THIRD-PARTY.md`；`tela` 引擎、模型权重、ffmpeg 各自按自己的条款，不随本仓再许可
+- 文案、参数默认值、预设都在本仓内维护；引擎与模型信息运行时从引擎目录读取
+
+## 文档
+
+- `docs/user-guide.md` —— **使用说明书**（从装好到出片、逐参数说明、长片分窗、故障速查）
+- `docs/contracts.md` —— 接口契约（每个路由的入参、返回与行为）
+- `docs/features.md` —— 功能清单与验收方式（按面板逐项列“用户看到什么、能做什么、边界在哪”）
+- `docs/mcp.md` —— AI 控制（MCP）的配置与工具清单
+- `docs/findings.md` —— 缺陷登记（踩过的坑与本项目的处理方式）
+- `CHANGELOG.md` —— 版本变更记录（每个版本改了什么、结论是什么）
+- `docs/card-specs.json` —— 界面卡片的结构规格（编号、字段、素材位、按钮动作）
+- `tests/smoke/` —— 冒烟用例
+
+## 能力里程碑
+
+- **0.14.x 壳层成型**：三页签 + 参数档 + 队列 / 历史 + 模型体检 + 素材组 + 离线 / 在线更新
+- **0.15.x 引擎跟进**：分窗（`||` 对齐、窗长与重叠按引擎要求下发）、取消时清半截产物、量化档位、超分两路
+- **0.15.65–0.15.66 拍级体检**：`<d>` / `(S1)(S2)` / 每拍 `subject_definitions` 三条判定；单镜不再整段跳过，空镜拍不误报
+- **0.15.67 混合底座自动 LoRA**：`hybrid_fl2va_ref2va` 归到 ref2va 分支挂 pika，不再退成 `--lora none` 裸跑
+- **0.15.68 字幕安全区**：底部字幕实测占画面高度 80%–94%，出片后「裁 20% / 遮黑 20%」兜底
+- **中英双语**：界面文案集中迁移，英文缺条目逐级回落
+
+## 目录
+
+```
+app/            Studio 后端
+  paths.py      目录定义（目录、FPS、15+8k 换算）
+  settings.py   配置读写（读侧永不吐 key）
+  runtime.py    单任务运行态 + 取消 + 日志流
+  queueing.py   可暂停 FIFO，暂停不打断当前
+  library.py    历史与产物索引（只动索引不动文件）
+  store.py      提示词库 / 参数档 / 素材组与模板
+  jobkit/       参数归一化（plan.py）+ 起进程（launcher.py）
+  api/          system / jobs / library_api / content / groups 五个域
+input/          素材存档：上传的图 / 视频 / 音频按文件名放这里
+outputs/        产物、缓存、素材包（上传历史里的老素材在 outputs/uploads）
+data/           配置与索引（settings / history / queue / groups / prompts …）
+web/            前端（原生 ES 模块，无构建步骤）
+tools/          启停脚本（start-tela.ps1 / stop-tela.ps1）
+engine/         引擎与 ffmpeg（本地放置，不入库）
+tests/smoke/    冒烟用例 + 实跑记录
+```
+
+## 换机器怎么带走
+
+整个工程目录拷走就能用：素材在 `input/`，产物与素材包在 `outputs/`，索引在 `data/`。
+落盘 JSON 里的路径一律存 `<ROOT>` / `<OUT>` / `<IN>` 这类 token，读出来再展开成本机绝对路径，
+所以换盘符、换用户名都不影响历史、队列、素材组和素材包。
+
+只有一种情况会断：把 `data/settings.json` 的 `output_dir` 指到工程外面——那时产物不在目录里，
+拷走工程就没有那些片子。设置页会直接标出「可搬迁 / 不可搬迁」，工程外时给一个「把产物搬回工程内」
+按钮（只复制不删原件）。引擎路径、ffmpeg、模型目录这些属于这台机器，设置页有一份「换机器还要重指的
+配置」清单，对着重指一遍即可。
+
+## 开发与测试
+
+依赖分三层，按需要装：
+
+| 文件 | 内容 | 什么时候装 |
+|---|---|---|
+| `requirements.txt` | 三条直接依赖，锁到实测版本（`==`） | 正常跑服务 |
+| `requirements.lock.txt` | 完整快照，含 20 个传递依赖 | 想完全复现开发环境 |
+| `requirements-dev.txt` | 上面那套 + pytest | 跑单元测试 |
+
+`pyproject.toml` 只是元数据与工具配置（`requires-python` = **>=3.11**，开发与实测在 3.13.16）。
+运行**不需要**安装成包，克隆下来 `python run_tela.py` 就行。
+
+单元测试不需要引擎、不需要显卡、一秒钟跑完：
+
+```pwsh
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m pytest tests/unit -q
+```
+
+覆盖的是「算错就静默出错」的那部分：帧网格吸附（17k+5）、尺寸档位表、取消时清半截产物、
+版本号四处一致、源码能不能按 3.11 语法解析。引擎和显存的活归冒烟管，见下一节。
+
+推上去之后 GitHub Actions 会在 3.11 / 3.12 / 3.13 三个版本上跑同一套单元测试，
+外加一道闸：仓里出现本机盘符路径（`D:\` 之类）直接失败。
+
+## 怎么跑冒烟
+
+```pwsh
+python tests\smoke\smoke_baseline.py --list                    # 看全部用例
+python tests\smoke\smoke_baseline.py                           # 只跑只读用例
+python tests\smoke\smoke_baseline.py --base http://127.0.0.1:17861
+python tests\smoke\smoke_baseline.py --writes --only S18,S19    # 写侧用例要显式开
+```
+
+脚本前置会检查本机是否在跑任务，忙则直接中止（避免抢占显存，也避免把忙时的 409 误判成缺陷）。
+
+## 参与
+
+改动前请读 [`CONTRIBUTING.md`](CONTRIBUTING.md)：本地怎么起、测试怎么跑、PR 要带什么、提交信息怎么写。
+行尾和编码跟着 `.gitattributes` / `.editorconfig` 走，别让编辑器把整文件重写。

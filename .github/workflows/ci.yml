@@ -1,0 +1,103 @@
+# 只跑「不需要引擎、不需要显存」的那部分：单元测试 + 语法体检 + 路径体检。
+# 冒烟（tests/smoke）要真服务、真引擎、真显卡，放本地跑，不进 CI。
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    name: 单元测试（Python ${{ matrix.python-version }}）
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: 安装依赖
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-dev.txt
+
+      - name: 单元测试
+        run: python -m pytest tests/unit -q
+
+      - name: 静态检查（未定义名 / 未使用导入）
+        # 只跑 ruff 的 F + E9 两族：F 抓未使用导入/变量与未定义名，E9 抓语法级错误。
+        # 风格类（行宽/空行/引号）故意不开，避免一次性刷出海量噪音。
+        run: python -m ruff check app tests run_tela.py
+
+      - name: 全量语法编译
+        run: python -m compileall -q app run_tela.py
+
+      - name: 拦截本机绝对路径
+        # 只认「盘符 + 本机目录名」这一种特征（PigHoush / Users），
+        # 不扫 D:\Tela_Models 这类正当示例，也不扫正则里的 Duration:\s*
+        # 全仓都扫（docs 不例外），避免文档里漏掉本机盘符
+        run: |
+          hits=$(git grep -nIE '[A-Za-z]:\\{1,2}(PigHoush|Users)' -- . || true)
+          if [ -n "$hits" ]; then
+            echo "$hits"
+            echo "::error::发现本机盘符路径，请改成仓库相对的写法"
+            exit 1
+          fi
+
+  dco:
+    name: 提交签名（DCO）
+    # 只查 PR 里的提交：这道闸之前主线上的历史提交没有签名，回溯会让老提交一直红。
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - name: 每条提交都要有 Signed-off-by
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          fail=0
+          commits=$(git rev-list "$BASE..$HEAD")
+          if [ -z "$commits" ]; then
+            echo "没有可比较的提交（PR 里还没有新提交），跳过。"
+            exit 0
+          fi
+          for sha in $commits; do
+            short=$(git log -1 --format='%h' "$sha")
+            author=$(git log -1 --format='%ae' "$sha" | tr 'A-Z' 'a-z')
+            sigs=$(git log -1 --format='%B' "$sha" | sed -n 's/^[Ss]igned-off-by:.*<\([^>]*\)>.*$/\1/p' | tr 'A-Z' 'a-z')
+            if [ -z "$sigs" ]; then
+              echo "::error title=缺少 DCO 签名::提交 $short 没有 Signed-off-by 行。请用 git commit -s 提交。"
+              fail=1
+              continue
+            fi
+            if ! printf '%s\n' "$sigs" | grep -qx "$author"; then
+              echo "::error title=DCO 签名不匹配::提交 $short 的 Signed-off-by（$(printf '%s' "$sigs" | tr '\n' ' ')）与作者邮箱 $author 不一致。"
+              fail=1
+            fi
+          done
+          if [ "$fail" -ne 0 ]; then
+            echo ""
+            echo "DCO（Developer Certificate of Origin）：每条提交声明代码来源合法，不签协议文本，只加一行。"
+            echo "  补签单条：git commit --amend -s --no-edit"
+            echo "  补签整串：git rebase --exec 'git commit --amend -s --no-edit' $BASE"
+            exit 1
+          fi
+          echo "DCO 通过：$(echo "$commits" | wc -l) 条提交签名齐全。"

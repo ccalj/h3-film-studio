@@ -1,0 +1,338 @@
+/* ═══════════════════════════════════════════════════════════════
+   PigHoush 画轴覆盖层（画布 / 剪辑工作台 共用底座）
+   画布从顶部下拉、剪辑从底部上拉；轴头可拖、双击全开、小于阈值自动收回。
+   宣纸 #f6efdd + 纸纹 + 淡墨远山 + 朱红轴头，只覆盖不挤动原网页。
+   ═══════════════════════════════════════════════════════════════ */
+
+.ph-roll {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 0;
+  z-index: 9998;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  visibility: hidden;
+  box-shadow: 0 12px 40px rgba(23, 18, 12, 0.28);
+  border-bottom: 3px solid #8f2f26;
+  border-radius: 0 0 14px 14px;
+}
+
+.ph-roll.on { visibility: visible; }
+.ph-roll.anim { transition: height 0.28s ease; }
+
+/* ---- 底部画轴（剪辑工作台）：轴头在最下 ---- */
+.ph-roll.ph-btm {
+  top: auto;
+  bottom: 0;
+  flex-direction: column-reverse;
+  border-bottom: none;
+  border-top: 3px solid #8f2f26;
+  border-radius: 14px 14px 0 0;
+}
+
+/* ---- 轴头（朱红卷轴把手） ---- */
+.ph-roll-head {
+  flex: 0 0 46px;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 18px;
+  cursor: ns-resize;
+  user-select: none;
+  touch-action: none;
+  background: linear-gradient(90deg,
+    #5d1f19 0%, #8f2f26 4%, #c14537 18%, #a8392d 50%,
+    #c14537 82%, #8f2f26 96%, #5d1f19 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 214, 200, 0.35),
+              inset 0 -2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.ph-btm .ph-roll-head {
+  box-shadow: inset 0 -1px 0 rgba(255, 214, 200, 0.35),
+              inset 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.ph-roll-knob {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 34px;
+  border-radius: 6px;
+  background:
+    radial-gradient(circle at 50% 50%, #f3e2c7 0 4px, transparent 4px),
+    linear-gradient(180deg, #e8d6b3, #c9ab74);
+  border: 1px solid #6d5a3a;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+.ph-roll-title {
+  flex: 0 0 auto;
+  color: #fbeee4;
+  font-size: 14.5px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  white-space: nowrap;
+}
+
+.ph-roll-hint {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: rgba(251, 238, 228, 0.72);
+  font-size: 11.5px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ph-roll-btns {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.ph-roll-btns button {
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid rgba(255, 232, 214, 0.4);
+  border-radius: 99px;
+  background: rgba(60, 18, 14, 0.35);
+  color: #fbeee4;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: 0.15s;
+}
+
+.ph-roll-btns button:hover {
+  background: rgba(255, 232, 214, 0.22);
+  border-color: rgba(255, 232, 214, 0.7);
+}
+
+.ph-roll-btns button.warn:hover { background: rgba(220, 60, 40, 0.55); }
+
+/* ---- 画轴身体（宣纸） ---- */
+.ph-roll-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  position: relative;
+  background-color: #f6efdd;
+  background-image:
+    /* 纸纹颗粒 */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.40 0 0 0 0 0.30 0 0 0 0.055 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E"),
+    /* 淡墨远山 */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='420' preserveAspectRatio='xMidYMax slice'%3E%3Cdefs%3E%3ClinearGradient id='m1' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%234a5158' stop-opacity='.38'/%3E%3Cstop offset='1' stop-color='%234a5158' stop-opacity='.05'/%3E%3C/linearGradient%3E%3ClinearGradient id='m2' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%235e666e' stop-opacity='.26'/%3E%3Cstop offset='1' stop-color='%235e666e' stop-opacity='.03'/%3E%3C/linearGradient%3E%3ClinearGradient id='m3' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%236e767e' stop-opacity='.16'/%3E%3Cstop offset='1' stop-color='%236e767e' stop-opacity='.02'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 420 L0 300 Q140 190 300 260 Q430 320 560 240 Q760 120 940 250 Q1080 340 1240 230 Q1420 130 1600 280 L1600 420 Z' fill='url(%23m1)'/%3E%3Cpath d='M0 420 L0 350 Q220 250 420 330 Q640 410 820 320 Q1050 220 1260 340 Q1440 420 1600 360 L1600 420 Z' fill='url(%23m2)'/%3E%3Cpath d='M120 420 Q400 300 760 400 Q1120 480 1600 380 L1600 420 Z' fill='url(%23m3)'/%3E%3C/svg%3E");
+  background-repeat: repeat, no-repeat;
+  background-position: 0 0, center bottom;
+  background-size: 240px 240px, cover;
+}
+
+/* 朱红落款印章（右下角装饰） */
+.ph-roll-body::after {
+  content: "PigHoush 画境";
+  position: absolute;
+  right: 14px;
+  bottom: 12px;
+  z-index: 5;
+  pointer-events: none;
+  padding: 6px 3px;
+  writing-mode: vertical-rl;
+  font-size: 11px;
+  letter-spacing: 4px;
+  color: #b23a2f;
+  border: 2px solid rgba(178, 58, 47, 0.65);
+  border-radius: 3px;
+  opacity: 0.75;
+  background: rgba(246, 239, 221, 0.6);
+}
+
+/* ═══ 画布（LiteGraph）专属 ═══ */
+#phCvLg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  outline: none;
+  cursor: default;
+}
+
+.ph-cv-toolbar {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  z-index: 6;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-width: 78%;
+}
+
+.ph-cv-toolbar button {
+  height: 30px;
+  padding: 0 13px;
+  border: 1px solid rgba(80, 66, 48, 0.35);
+  border-radius: 8px;
+  background: rgba(255, 252, 244, 0.88);
+  color: #46392b;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(70, 57, 43, 0.14);
+  transition: 0.15s;
+}
+
+.ph-cv-toolbar button:hover {
+  background: #fffdf6;
+  border-color: #b23a2f;
+  color: #8f2f26;
+}
+
+/* 素材抽屉：画布内悬浮卡片列 */
+.ph-cv-drawer {
+  position: absolute;
+  top: 48px;
+  left: 12px;
+  z-index: 7;
+  width: 320px;
+  max-height: min(70%, 480px);
+  overflow: auto;
+  padding: 10px;
+  border: 1px solid rgba(80, 66, 48, 0.3);
+  border-radius: 12px;
+  background: rgba(252, 248, 236, 0.96);
+  box-shadow: 0 8px 30px rgba(60, 45, 25, 0.18);
+  display: none;
+}
+
+.ph-cv-drawer.on { display: block; }
+
+.ph-cv-drawer h4 {
+  margin: 2px 2px 8px;
+  font-size: 12.5px;
+  color: #6d5a3a;
+}
+
+.ph-drawer-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px;
+  border: 1px solid rgba(80, 66, 48, 0.16);
+  border-radius: 9px;
+  margin-bottom: 7px;
+  cursor: pointer;
+  background: rgba(255, 253, 246, 0.85);
+  transition: 0.15s;
+}
+
+.ph-drawer-item:hover {
+  border-color: #b23a2f;
+  background: #fffef9;
+  transform: translateX(2px);
+}
+
+.ph-drawer-item .th {
+  flex: 0 0 58px;
+  width: 58px;
+  height: 40px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #ece2c8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #9c8a68;
+  font-size: 16px;
+}
+
+.ph-drawer-item .th img,
+.ph-drawer-item .th video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ph-drawer-item .nm {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 12px;
+  color: #46392b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ph-drawer-item .nm b {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #a8632f;
+}
+
+.ph-drawer-empty {
+  text-align: center;
+  color: #9c8a68;
+  font-size: 12px;
+  padding: 18px 6px;
+}
+
+/* 顶栏注入的入口按钮 */
+.ph-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* 生成历史卡片注入的「→画布 / →剪辑」小按钮 */
+.ph-gal-btns {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  z-index: 3;
+  display: flex;
+  gap: 5px;
+}
+
+.ph-gal-btns button {
+  height: 22px;
+  padding: 0 8px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 6px;
+  background: rgba(20, 16, 12, 0.62);
+  color: #ffe9d9;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  backdrop-filter: blur(3px);
+  transition: 0.15s;
+}
+
+.ph-gal-btns button:hover {
+  background: #b23a2f;
+  border-color: #e8a08f;
+}
+
+/* 轻提示（模块自带，不依赖页面里的 appToast） */
+.ph-sent {
+  position: fixed;
+  z-index: 10050;
+  left: 50%;
+  bottom: 34px;
+  transform: translateX(-50%);
+  padding: 9px 18px;
+  border-radius: 99px;
+  background: rgba(24, 20, 16, 0.9);
+  color: #f6efdd;
+  font-size: 13px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.3);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+.ph-sent.on { opacity: 1; }

@@ -1,0 +1,54 @@
+PigHoush Tela {{VERSION}} · Windows 便携包
+=========================================
+
+解压后双击就能开界面，不用装 Python、不用 pip。{{ENGINE_STEP}}
+
+一、第一次用
+------------
+1) 解压到本地盘（别放 OneDrive 等同步目录、也别放网络盘，写大文件会卡）
+   双击  启动 PigHoush Tela.bat
+   浏览器会自己打开 http://127.0.0.1:17861/
+   端口想换：改 data\settings.json 里的 "port"，或设环境变量 TELA_PORT
+
+2) 看一眼「环境体检」（顶栏按钮）
+   驱动、引擎、ffmpeg、cublas、VC++ 运行库、权重逐项列出来，缺哪项都写清怎么补；
+   能自动补的（比如从本机 torch 目录拷 cublas）点「能补的自动补」就行。
+
+3) 下载权重（唯一必须自己点的一步，约 90 GB）
+   「模型体检」→ 按用途挑 → 下载（多源、断点续传、sha256 校验，下完才算数）
+   已经有 ComfyUI 的人：设置 → 路径 → 模型目录，直接指它的 models 文件夹，不用重下。
+
+4) 停止：双击  停止 PigHoush Tela.bat
+
+二、包外要先装好的三样（装一次，之后不用管）
+--------------------------------------------
+- NVIDIA 驱动 580 或更新。引擎是 CUDA 13.4 构建，旧驱动连体检都过不去。
+- VC++ 2015-2022 x64 运行库。干净的系统会缺，环境体检会直接报出来。
+- 磁盘空间：权重约 90 GB，另留成片与临时文件的余量；显存建议 12 GB 起。
+
+三、包里有什么
+--------------
+- app\ web\ docs\ tests\ tools\     应用代码与文档（MIT）
+- runtime\python\                  嵌入式 Python {{PYVER}} + 预装依赖
+                                   fastapi / uvicorn / python-multipart
+{{ENGINE_BLOCK}}
+- 启动、停止两个 bat               双击入口
+- 不含：models\ —— 权重约 90 GB，界面里下，或直接指到已有的 ComfyUI models
+
+四、首次启动会生成的东西
+------------------------
+data\（设置与更新备份）、logs\（服务日志）、input\（上传素材）、outputs\（成片）
+都在本目录内，互相独立。整个文件夹拷走即用，换机器不认原路径也行。
+
+五、常用
+--------
+- 看服务有没有起来：浏览器打开 http://127.0.0.1:17861/api/status
+- 起不来：先看 logs\server.err.log 最后几十行，再看「环境体检」的结论
+- 更新：界面「设置 → 软件更新」（在线），或「从本地包安装」（下 update.zip 离线装）
+  只换程序文件；data\ input\ outputs\ engine\ 与 models 都不动
+- AI 控制：设置 → AI 控制（MCP）→「复制 MCP 配置」，粘进 Claude Desktop / Cursor 的配置
+  详见 docs\mcp.md
+
+六、许可
+--------
+应用 MIT；{{ENGINE_LICENSE}}；模型权重按各自发布方条款。
